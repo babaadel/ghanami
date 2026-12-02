@@ -1,7 +1,7 @@
 {
   "name": "غنمي — Ghanami",
   "short_name": "غنمي",
-  "description": "متابعة القطيع بالأرقام والصور · Suivi du troupeau par numéros et photos",
+  "description": "متابعة القطيع: العدد والذكور والإناث والمواليد والتكاليف · Suivi du troupeau",
   "lang": "ar",
   "dir": "auto",
   "start_url": "./index.html",
