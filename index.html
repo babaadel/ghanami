@@ -346,9 +346,8 @@ const tileHTML = (n, l, s, cls) => `<div class="stat"><b class="${cls || ''}">${
 
 /* ---- الرئيسية: العدد والإناث والذكور والمواليد ---- */
 function home() {
-  const st = stockOf(S.events), total = st.f + st.m, yr = today().slice(0, 4), ym = today().slice(0, 7);
-  const born = S.events.filter(e => e.type === 'birth');
-  const bY = heads(born.filter(e => e.date.startsWith(yr))), bM = heads(born.filter(e => e.date.startsWith(ym)));
+  const st = stockOf(S.events), total = st.f + st.m, ym = today().slice(0, 7);
+  const bAll = heads(S.events.filter(e => e.type === 'birth'));
   const R = S.settings.remind, alerts = [];
   S.health.filter(h => h.nextDue && !h.remindDone).forEach(h => {
     const d = diffDays(h.nextDue, today());
@@ -368,7 +367,7 @@ function home() {
   <div class="stats">
     ${tileHTML('♀ ' + st.f, t('إناث', 'Femelles'))}
     ${tileHTML('♂ ' + st.m, t('ذكور', 'Mâles'))}
-    ${tileHTML('🍼 ' + bY, t('مواليد', 'Naissances') + ' ' + yr, t('هذا الشهر: ', 'Ce mois : ') + bM)}
+    ${tileHTML('🍼 ' + bAll, t('مواليد', 'Naissances'))}
   </div>` + QA();
   if (buyM || sellM || feedM || wageM) {
     const net = sellM - buyM - feedM - wageM;
