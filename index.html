@@ -51,7 +51,8 @@ nav button.on{color:var(--pri);font-weight:700}
 .btn.danger{color:var(--bad);border-color:var(--bad)}
 .btn.sm{min-height:36px;padding:5px 12px;font-size:14px}
 .btn.block{display:block;width:100%}
-.fab{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));left:16px;z-index:4;width:56px;height:56px;border-radius:50%;border:0;background:var(--pri);color:var(--on-pri);font-size:30px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer}
+.actions{display:flex;gap:8px;margin-bottom:10px}
+.actions .btn{flex:1;padding:10px 6px}
 .b{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--ok-bg);color:var(--ok);white-space:nowrap}
 .b.warn{background:var(--warn-bg);color:var(--warn)}
 .b.bad{background:var(--bad-bg);color:var(--bad)}
@@ -59,10 +60,14 @@ nav button.on{color:var(--pri);font-weight:700}
 .sx{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:700;flex:none}
 .sx.F{background:var(--bad-bg);color:var(--bad)}
 .sx.M{background:var(--ok-bg);color:var(--ok)}
+.av{width:50px;height:50px;border-radius:50%;object-fit:cover;flex:none;background:var(--line)}
+.av.sx{width:50px;height:50px;font-size:24px}
+.num{font-size:20px;font-variant-numeric:tabular-nums}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 6px;text-align:center}
 .stat b{display:block;font-size:24px;line-height:1.2}
 .stat span{font-size:12px;color:var(--muted)}
+.stat small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
 .al{display:flex;align-items:center;gap:10px;border-inline-start:5px solid var(--line);cursor:pointer}
 .al.warn{border-inline-start-color:var(--warn)}
 .al.bad{border-inline-start-color:var(--bad)}
@@ -78,29 +83,29 @@ label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
 .seg{display:flex;gap:6px}
 .seg label{flex:1;margin:0;position:relative}
 .seg input{position:absolute;opacity:0;width:0;height:0;min-height:0}
-.seg span{display:block;text-align:center;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:15px;cursor:pointer}
+.seg span{display:block;text-align:center;padding:10px 4px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:15px;cursor:pointer}
 .seg input:checked+span{background:var(--pri);color:var(--on-pri);border-color:var(--pri);font-weight:700}
 .seg input:focus-visible+span{outline:2px solid var(--pri);outline-offset:2px}
-.pick{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px;background:var(--card);display:grid;grid-template-columns:1fr 1fr;gap:2px}
-.ck{display:flex;align-items:center;gap:8px;margin:0;padding:6px;color:var(--ink);font-size:15px}
-.ck input{width:20px;height:20px;min-height:0;flex:none}
-.lamb{display:flex;gap:8px;margin-bottom:8px}
-.lamb input{flex:2}.lamb select{flex:1}
+.seg.s4 span{font-size:14px;padding:10px 0}
+.pick{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card);display:flex;flex-wrap:wrap;gap:6px}
+.nc{margin:0;position:relative}
+.nc input{position:absolute;opacity:0;width:0;height:0;min-height:0}
+.nc span{display:block;min-width:46px;text-align:center;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:15px;cursor:pointer;font-variant-numeric:tabular-nums}
+.nc input:checked+span{background:var(--pri);color:var(--on-pri);border-color:var(--pri);font-weight:700}
+.picker input.pktxt{margin-bottom:8px;direction:ltr;text-align:right}
+.pkcount{font-weight:600;color:var(--pri)}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
 .kv:last-child{border:0}.kv span:first-child{color:var(--muted)}
-.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:4px}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--pri)}
-.bar.out i{background:var(--bad)}
 .amt{font-variant-numeric:tabular-nums;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
 .amt.in{color:var(--ok)}.amt.out{color:var(--bad)}
 .empty{text-align:center;padding:26px 16px;color:var(--muted)}
 .empty .big{font-size:46px}
-.month{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.month b{font-size:17px}
-.counter{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0}
-.counter button{width:68px;height:68px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:34px;cursor:pointer}
-.counter button.p{background:var(--pri);color:var(--on-pri);border-color:var(--pri)}
-.counter input{width:110px;height:80px;text-align:center;font-size:44px;font-weight:700;padding:0}
+.detimg{width:100%;max-height:320px;object-fit:cover;border-radius:var(--r);display:block;background:var(--line);margin-bottom:10px}
+.noimg{border:2px dashed var(--line);border-radius:var(--r);padding:18px;text-align:center;margin-bottom:10px;color:var(--muted)}
+.ph{width:76px;height:76px;border-radius:14px;background:var(--line);overflow:hidden;display:grid;place-items:center;font-size:34px;flex:none}
+.ph img{width:100%;height:100%;object-fit:cover}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
 .panel{background:var(--bg);width:100%;max-width:640px;max-height:92vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}
 .panel>header{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 16px;border-bottom:1px solid var(--line);font-size:18px}
@@ -117,11 +122,11 @@ label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
 <main id="view"></main>
 <nav id="nav" aria-label="التنقل">
   <button data-act="go" data-id="home"><span class="ic">🏠</span>الرئيسية</button>
-  <button data-act="go" data-id="flock"><span class="ic">🐑</span>القطيع</button>
+  <button data-act="go" data-id="flock"><span class="ic">🐐</span>القطيع</button>
   <button data-act="go" data-id="births"><span class="ic">🍼</span>الولادات</button>
+  <button data-act="go" data-id="moves"><span class="ic">🔄</span>الحركة</button>
   <button data-act="go" data-id="health"><span class="ic">💉</span>الصحة</button>
-  <button data-act="go" data-id="money"><span class="ic">💰</span>الحساب</button>
-  <button data-act="go" data-id="count"><span class="ic">🔢</span>العدّ</button>
+  <button data-act="go" data-id="reports"><span class="ic">📊</span>التقارير</button>
 </nav>
 <div id="sheet" class="sheet" hidden>
   <div class="panel" role="dialog" aria-modal="true">
@@ -130,11 +135,13 @@ label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
   </div>
 </div>
 <div id="toast" role="status"></div>
+<input type="file" id="detCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="detGal" accept="image/*" hidden>
 
 <script>
 'use strict';
-/* ============ أدوات عامة ============ */
-const KEY = 'ghanami_v1';
+/* ================= أدوات عامة ================= */
+const KEY = 'ghanami_v2';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -151,28 +158,50 @@ const DAYS = ['يوم', 'يومين', 'أيام', 'يوماً'], MONTHS = ['شه
 const MN = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const opts = (arr, sel) => arr.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(sel) ? ' selected' : ''}>${esc(l)}</option>`).join('');
 const rel = d => d < 0 ? 'تأخّر ' + ar(-d, DAYS) : d === 0 ? 'اليوم' : d === 1 ? 'غداً' : 'بعد ' + ar(d, DAYS);
-const byTag = (a, b) => a.tag.localeCompare(b.tag, 'ar', {numeric: true});
+const byNum = (a, b) => (Number(a.tag) - Number(b.tag)) || a.tag.localeCompare(b.tag);
+const digits = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 
 const STATUS = {alive: 'حي', sold: 'مباع', dead: 'نافق', slaughtered: 'مذبوح', lost: 'مفقود'};
-const HTYPES = {vaccine: 'تلقيح', parasite: 'مضاد طفيليات', treat: 'علاج', check: 'فحص بيطري', supp: 'مكمّل / فيتامين', other: 'أخرى'};
-const CATS = {
-  out: ['علف', 'دواء وبيطري', 'راعٍ / أجرة', 'نقل', 'ماء', 'شراء حيوان', 'أخرى'],
-  in: ['بيع حيوان', 'حليب / صوف / سماد', 'أخرى']
-};
+const HTYPES = {vaccine: 'تلقيح', disease: 'مرض', treat: 'علاج', parasite: 'طفيليات', other: 'أخرى'};
+const ORIGIN = {initial: 'عندي من قبل', born: 'مولود عندي', bought: 'مشترى'};
+const EVT = {buy: 'شراء', sell: 'بيع', dead: 'نفوق', slaughter: 'ذبح', lost: 'فقدان'};
+const ST2EV = {sold: 'sell', dead: 'dead', slaughtered: 'slaughter', lost: 'lost'};
+const EV2ST = {sell: 'sold', dead: 'dead', slaughter: 'slaughtered', lost: 'lost'};
 
-/* ============ البيانات ============ */
-const DEF = () => ({animals: [], matings: [], health: [], tx: [], counts: [], settings: {gest: 150, remind: 14, lastBackup: null}});
+/* تحويل قائمة أرقام إلى نص مختصر: 1-5، 8، 10-12 */
+function ranges(nums) {
+  nums = [...new Set(nums)].sort((a, b) => a - b);
+  const out = [];
+  for (let i = 0; i < nums.length;) {
+    let j = i; while (j + 1 < nums.length && nums[j + 1] === nums[j] + 1) j++;
+    out.push(j - i >= 2 ? nums[i] + '-' + nums[j] : nums.slice(i, j + 1).join('، '));
+    i = j + 1;
+  }
+  return out.join('، ');
+}
+/* قراءة أرقام مكتوبة: 3, 7, 10-15 */
+function parseNums(s) {
+  const out = [];
+  digits(s).split(/[\s,،;؛]+/).forEach(t => {
+    if (!t) return;
+    const m = t.match(/^(\d+)[-–—](\d+)$/);
+    if (m) { let a = +m[1], b = +m[2]; if (a > b) [a, b] = [b, a]; if (b - a <= 5000) for (let i = a; i <= b; i++) out.push(i); }
+    else if (/^\d+$/.test(t)) out.push(+t);
+  });
+  return out;
+}
+const clip = (s, n) => s.length > n ? s.slice(0, n) + '…' : s;
+
+/* ================= البيانات ================= */
+const DEF = () => ({animals: [], matings: [], health: [], settings: {gest: 150, remind: 14, lastBackup: null}});
 let S = load();
 function load() {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) return normalize(JSON.parse(raw));
-  } catch (e) {}
+  try { const raw = localStorage.getItem(KEY); if (raw) return normalize(JSON.parse(raw)); } catch (e) {}
   return DEF();
 }
 function normalize(o) {
   const d = DEF();
-  ['animals', 'matings', 'health', 'tx', 'counts'].forEach(k => { d[k] = Array.isArray(o && o[k]) ? o[k] : []; });
+  ['animals', 'matings', 'health'].forEach(k => { d[k] = Array.isArray(o && o[k]) ? o[k] : []; });
   d.settings = Object.assign(d.settings, (o && o.settings) || {});
   return d;
 }
@@ -181,13 +210,67 @@ function save() {
   catch (e) { toast('تعذّر الحفظ! خذ نسخة احتياطية الآن'); }
 }
 
-/* ============ دوال مساعدة للقطيع ============ */
+/* ===== الصور: نحفظ الصورة الكاملة في IndexedDB والمصغّرة مع السجل ===== */
+const PDB = {
+  _db: null,
+  open() {
+    if (!this._db) this._db = new Promise((res, rej) => {
+      const r = indexedDB.open('ghanami-photos', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('p');
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+    return this._db;
+  },
+  async run(mode, fn) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const t = db.transaction('p', mode), rq = fn(t.objectStore('p'));
+      t.oncomplete = () => res(rq && rq.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+    });
+  },
+  put(k, v) { return this.run('readwrite', s => s.put(v, k)); },
+  get(k) { return this.run('readonly', s => s.get(k)); },
+  del(k) { return this.run('readwrite', s => s.delete(k)); },
+  clear() { return this.run('readwrite', s => s.clear()); },
+  async all() {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const out = {}, t = db.transaction('p', 'readonly'), c = t.objectStore('p').openCursor();
+      c.onsuccess = () => { const cur = c.result; if (cur) { out[cur.key] = cur.value; cur.continue(); } };
+      t.oncomplete = () => res(out); t.onerror = () => rej(t.error);
+    });
+  }
+};
+function loadImg(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); };
+    img.src = url;
+  });
+}
+async function processPhoto(file) {
+  const img = await loadImg(file);
+  const draw = (w, h, sx, sy, sw, sh, q) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    return c.toDataURL('image/jpeg', q);
+  };
+  const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, r = Math.min(1, 800 / Math.max(W, H));
+  const full = draw(Math.round(W * r), Math.round(H * r), 0, 0, W, H, 0.72);
+  const m = Math.min(W, H), thumb = draw(96, 96, (W - m) / 2, (H - m) / 2, m, m, 0.65);
+  return {full, thumb};
+}
+
+/* ================= دوال مساعدة للقطيع ================= */
 const animal = id => S.animals.find(a => a.id === id);
-const aName = id => { const a = animal(id); return a ? a.tag : '(محذوف)'; };
+const aNum = id => { const a = animal(id); return a ? a.tag : '؟'; };
 const alive = () => S.animals.filter(a => a.status === 'alive');
+const nextNum = () => S.animals.reduce((m, a) => Math.max(m, Number(a.tag) || 0), 0) + 1;
 const isLamb = a => !!a.birth && diffDays(today(), a.birth) < 183;
+const numsOf = ids => ids.map(animal).filter(Boolean).map(a => Number(a.tag));
 const activeMatings = () => S.matings.filter(m => m.status === 'pregnant' && animal(m.femaleId) && animal(m.femaleId).status === 'alive');
-const sumTx = (l, t) => l.filter(x => x.type === t).reduce((s, x) => s + Number(x.amount || 0), 0);
+const sexT = s => s === 'F' ? 'أنثى' : 'ذكر';
 function ageText(a) {
   if (!a.birth) return 'السن غير معروف';
   const d = diffDays(today(), a.birth);
@@ -202,21 +285,52 @@ function ageText(a) {
 function targetText(h) {
   if (h.all) return 'كل القطيع';
   const n = (h.animalIds || []).length;
-  if (!n) return 'لا رؤوس';
-  return h.animalIds.slice(0, 3).map(aName).join('، ') + (n > 3 ? ' +' + (n - 3) : '');
+  return n ? `${n} رأس: ${clip(ranges(numsOf(h.animalIds)), 40)}` : 'لا رؤوس';
+}
+const birthsOf = id => S.matings.filter(m => m.femaleId === id && m.status === 'born');
+function femaleStats() {
+  const mp = new Map();
+  S.matings.filter(m => m.status === 'born').forEach(m => {
+    const s = mp.get(m.femaleId) || {times: 0, males: 0, females: 0, still: 0};
+    s.times++; s.males += m.males || 0; s.females += m.females || 0; s.still += m.stillborn || 0;
+    mp.set(m.femaleId, s);
+  });
+  return mp;
 }
 function removeAnimal(id) {
   S.animals = S.animals.filter(a => a.id !== id);
-  S.animals.forEach(a => { if (a.motherId === id) a.motherId = ''; if (a.sireId === id) a.sireId = ''; });
   S.matings = S.matings.filter(m => m.femaleId !== id);
-  S.matings.forEach(m => { if (m.maleId === id) m.maleId = ''; m.lambIds = (m.lambIds || []).filter(x => x !== id); });
+  S.matings.forEach(m => { if (m.maleId === id) m.maleId = ''; m.kidIds = (m.kidIds || []).filter(x => x !== id); });
   S.health.forEach(h => { h.animalIds = (h.animalIds || []).filter(x => x !== id); });
-  S.tx.forEach(t => { if (t.animalId === id) t.animalId = ''; });
+  PDB.del(id).catch(() => {});
 }
+function newAnimal(p) {
+  return Object.assign({id: uid(), tag: '', sex: 'F', birth: '', approx: false, notes: '', origin: 'initial', originDate: '', originNote: '', buyPrice: 0,
+    status: 'alive', statusDate: '', statusNote: '', price: 0, thumb: '', created: today()}, p);
+}
+/* أحداث الحركة: شراء وبيع ونفوق وذبح وفقدان */
+function events() {
+  const ev = [];
+  S.animals.forEach(a => {
+    if (a.origin === 'bought' && a.originDate) ev.push({type: 'buy', date: a.originDate, a, amount: Number(a.buyPrice || 0), note: a.originNote || ''});
+    if (a.status !== 'alive') ev.push({type: ST2EV[a.status], date: a.statusDate || a.created || today(), a, amount: a.status === 'sold' ? Number(a.price || 0) : 0, note: a.statusNote || ''});
+  });
+  return ev;
+}
+function groupEvents(ev) {
+  const m = new Map();
+  ev.forEach(e => {
+    const k = e.type + '|' + e.date;
+    if (!m.has(k)) m.set(k, {key: k, type: e.type, date: e.date, items: []});
+    m.get(k).items.push(e);
+  });
+  return [...m.values()].sort((a, b) => b.date.localeCompare(a.date));
+}
+const sumAmt = l => l.reduce((s, e) => s + Number(e.amount || 0), 0);
 
-/* ============ الواجهة العامة ============ */
-const ui = {tab: 'home', q: '', sex: 'all', st: 'alive', htype: 'all', month: today().slice(0, 7), count: null, countMsg: null};
-const TITLES = {home: 'غنمي', flock: 'القطيع', births: 'الولادات', health: 'الصحة', money: 'الحساب', count: 'العدّ اليومي'};
+/* ================= الواجهة العامة ================= */
+const ui = {tab: 'home', q: '', sex: 'all', st: 'alive', mv: 'all', htype: 'all', detId: null};
+const TITLES = {home: 'غنمي', flock: 'القطيع', births: 'التزاوج والولادات', moves: 'الحركة: شراء وبيع ونفوق', health: 'التلقيحات والأمراض', reports: 'التقارير'};
 function render() {
   $('#title').textContent = TITLES[ui.tab];
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.id === ui.tab));
@@ -225,60 +339,102 @@ function render() {
 let tt;
 function toast(m) {
   const t = $('#toast'); t.textContent = m; t.classList.add('show');
-  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2600);
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2800);
 }
 const sheetEl = $('#sheet'), bodyEl = $('#sheetBody');
-let pending = null;
+let pending = null, formPhoto = null;
 function openSheet(title, html, mount) {
   $('#sheetTitle').textContent = title; bodyEl.innerHTML = html; sheetEl.hidden = false;
   bodyEl.scrollTop = 0; document.body.style.overflow = 'hidden';
   if (mount) mount(bodyEl);
 }
-function closeSheet() { sheetEl.hidden = true; bodyEl.innerHTML = ''; document.body.style.overflow = ''; pending = null; }
+function closeSheet() { sheetEl.hidden = true; bodyEl.innerHTML = ''; document.body.style.overflow = ''; pending = null; formPhoto = null; }
 function ask(msg, yesLabel, cb) {
   pending = cb;
   openSheet('تأكيد', `<p>${esc(msg)}</p><div class="row"><button class="btn danger sp" data-act="yes">${esc(yesLabel || 'نعم')}</button><button class="btn sp" data-act="closeSheet">إلغاء</button></div>`);
 }
 sheetEl.addEventListener('click', e => { if (e.target === sheetEl) closeSheet(); });
 
-/* ============ الصفحات ============ */
-const views = {home, flock, births, health, money, count};
+/* ===== مكوّن اختيار رؤوس بالأرقام ===== */
+function pickerHTML(name, list, chips) {
+  const L = list.slice().sort(byNum);
+  const CH = {all: 'الكل', F: 'الإناث', M: 'الذكور', L: 'الصغار', none: 'إلغاء التحديد'};
+  return `<div class="picker" data-pk="${name}">
+    <div class="chips">${(chips || ['all', 'F', 'M', 'L', 'none']).map(k => `<button type="button" class="chip" data-pick="${k}">${CH[k]}</button>`).join('')}</div>
+    <input name="${name}Txt" class="pktxt" placeholder="اكتب الأرقام مثل: 3, 7, 10-15" autocomplete="off">
+    <div class="pick">${L.map(a => `<label class="nc"><input type="checkbox" name="${name}" value="${a.id}" data-sex="${a.sex}" data-lamb="${isLamb(a) ? 1 : 0}"><span>${esc(a.tag)}</span></label>`).join('') || '<span class="sub">لا رؤوس متاحة</span>'}</div>
+    <div class="hint pkcount">المحدد: 0</div></div>`;
+}
+function pickValue(form, name, quiet) {
+  const cand = form._cand[name], set = new Set([...form.querySelectorAll(`input[name="${name}"]:checked`)].map(c => c.value)), miss = [];
+  parseNums((form.querySelector(`[name="${name}Txt"]`) || {}).value).forEach(n => {
+    const a = cand.find(x => Number(x.tag) === n);
+    if (a) set.add(a.id); else miss.push(n);
+  });
+  if (!quiet && miss.length) toast('أرقام غير موجودة أو غير متاحة: ' + clip(ranges(miss), 40));
+  return [...set];
+}
+function mountPicker(form, name, list, preset) {
+  form._cand = form._cand || {}; form._cand[name] = list;
+  const root = form.querySelector(`[data-pk="${name}"]`), P = new Set(preset || []);
+  root.querySelectorAll(`input[name="${name}"]`).forEach(c => { c.checked = P.has(c.value); });
+  const upd = () => { root.querySelector('.pkcount').textContent = 'المحدد: ' + pickValue(form, name, true).length; };
+  root.addEventListener('click', e => {
+    const p = e.target.closest('[data-pick]'); if (!p) return;
+    const k = p.dataset.pick;
+    root.querySelectorAll(`input[name="${name}"]`).forEach(c => {
+      c.checked = k === 'all' || (k === 'F' && c.dataset.sex === 'F') || (k === 'M' && c.dataset.sex === 'M') || (k === 'L' && c.dataset.lamb === '1');
+    });
+    if (k === 'none') root.querySelector('.pktxt').value = '';
+    upd(); form.dispatchEvent(new Event('change', {bubbles: true}));
+  });
+  root.addEventListener('change', upd); root.addEventListener('input', upd); upd();
+}
 
+/* ================= الصفحات ================= */
+const views = {home, flock, births, moves, health, reports};
+
+/* ---- الرئيسية ---- */
 function home() {
   const A = alive(), F = A.filter(a => a.sex === 'F'), M = A.filter(a => a.sex === 'M'), L = A.filter(isLamb);
-  const mt = S.tx.filter(t => t.date.startsWith(today().slice(0, 7)));
-  const net = sumTx(mt, 'in') - sumTx(mt, 'out');
-  const R = S.settings.remind, alerts = [];
-  activeMatings().forEach(m => {
-    const d = diffDays(m.expected, today());
-    if (d <= R) alerts.push({lvl: d < 0 ? 'bad' : 'warn', e: '🍼', t: `ولادة <b>${esc(aName(m.femaleId))}</b> — ${rel(d)}`, tab: 'births', d});
+  const R = S.settings.remind, alerts = [], yr = today().slice(0, 4), ym = today().slice(0, 7);
+  const bornYear = S.matings.filter(m => m.status === 'born' && (m.birthDate || '').startsWith(yr)).reduce((s, m) => s + (m.males || 0) + (m.females || 0), 0);
+  const due = activeMatings().map(m => ({m, d: diffDays(m.expected, today())})).filter(x => x.d <= R).sort((a, b) => a.d - b.d);
+  [[due.filter(x => x.d < 0), 'bad'], [due.filter(x => x.d >= 0), 'warn']].forEach(([g, lvl]) => {
+    if (!g.length) return;
+    const nums = ranges(numsOf(g.map(x => x.m.femaleId)));
+    alerts.push({lvl, e: '🍼', t: g.length <= 3 ? g.map(x => `ولادة <b>${esc(aNum(x.m.femaleId))}</b> — ${rel(x.d)}`).join('<br>')
+      : `<b>${g.length}</b> ولادات ${lvl === 'bad' ? 'متأخرة' : 'قريبة'}: ${esc(clip(nums, 50))}`, tab: 'births', d: g[0].d});
   });
   S.health.filter(h => h.nextDue && !h.remindDone).forEach(h => {
     const d = diffDays(h.nextDue, today());
     if (d <= R) alerts.push({lvl: d < 0 ? 'bad' : 'warn', e: '💉', t: `${HTYPES[h.type]}${h.product ? ' (' + esc(h.product) + ')' : ''} — ${rel(d)}`, tab: 'health', d});
   });
-  if (A.length && !S.counts.some(c => c.date === today())) alerts.push({lvl: 'warn', e: '🔢', t: 'لم تعدّ القطيع اليوم', tab: 'count', d: 50});
   if (S.animals.length && (!S.settings.lastBackup || diffDays(today(), S.settings.lastBackup) > 14))
-    alerts.push({lvl: 'warn', e: '💾', t: 'خذ نسخة احتياطية من بياناتك', tab: 'settings', d: 99});
+    alerts.push({lvl: 'warn', e: '💾', t: 'خذ نسخة احتياطية من بياناتك وصورك', tab: 'settings', d: 99});
   alerts.sort((a, b) => a.d - b.d);
+  const evm = events().filter(e => e.date.startsWith(ym)), c = t => evm.filter(e => e.type === t).length;
   let h = '';
   if (!S.animals.length) {
-    h += `<div class="card empty"><div class="big">🐑</div><p>أهلاً بك في «غنمي».<br>ابدأ بتسجيل رؤوس القطيع، ثم تابع الولادات والصحة والحساب.</p><button class="btn pri" data-act="addAnimal">+ إضافة أول رأس</button></div>`;
+    h += `<div class="card empty"><div class="big">🐐</div><p>أهلاً بك في «غنمي».<br>ابدأ بإدخال عدد الرؤوس التي عندك، ثم أضف لكل رأس رقمه وصورته.</p><button class="btn pri" data-act="bulkAdd">+ إضافة عدد الرؤوس</button></div>`;
   }
   h += `<div class="stats">
-    <div class="stat"><b>${A.length}</b><span>الأحياء</span></div>
+    <div class="stat" data-act="go" data-id="flock" style="cursor:pointer"><b>${A.length}</b><span>إجمالي القطيع</span></div>
     <div class="stat"><b>${F.length}</b><span>إناث</span></div>
     <div class="stat"><b>${M.length}</b><span>ذكور</span></div>
     <div class="stat"><b>${L.length}</b><span>صغار (&lt; 6 أشهر)</span></div>
-    <div class="stat"><b>${activeMatings().length}</b><span>حوامل</span></div>
-    <div class="stat" data-act="go" data-id="money" style="cursor:pointer"><b class="amt ${net >= 0 ? 'in' : 'out'}">${net < 0 ? '−' : ''}${fmtN(Math.abs(net))}</b><span>صافي ${MN[new Date().getMonth()]}</span></div>
+    <div class="stat" data-act="go" data-id="births" style="cursor:pointer"><b>${activeMatings().length}</b><span>حوامل</span></div>
+    <div class="stat"><b>${bornYear}</b><span>مواليد ${yr}</span></div>
   </div>`;
+  if (S.animals.length) {
+    h += `<div class="card" data-act="go" data-id="moves" style="cursor:pointer"><b style="font-size:14px">حركة ${MN[new Date().getMonth()]}</b>
+      <div class="chips"><span class="b gray">شراء ${c('buy')}</span><span class="b gray">بيع ${c('sell')}</span><span class="b gray">نفوق ${c('dead')}</span><span class="b gray">ذبح ${c('slaughter')}</span><span class="b gray">فقدان ${c('lost')}</span></div></div>`;
+  }
   if (alerts.length) {
     h += '<h2>تنبيهات</h2>';
     alerts.slice(0, 8).forEach(a => {
       h += `<div class="card al ${a.lvl}" data-act="${a.tab === 'settings' ? 'settings' : 'go'}" data-id="${a.tab}"><span class="e">${a.e}</span><div class="sp">${a.t}</div><span class="sub">‹</span></div>`;
     });
-    if (alerts.length > 8) h += `<div class="sub" style="text-align:center">+ ${alerts.length - 8} تنبيهات أخرى</div>`;
   } else if (S.animals.length) {
     h += '<div class="card empty" style="padding:14px">✅ لا توجد تنبيهات الآن</div>';
   }
@@ -286,30 +442,31 @@ function home() {
 }
 
 /* ---- القطيع ---- */
+const avatar = a => a.thumb ? `<img class="av" src="${esc(a.thumb)}" alt="">` : `<div class="av sx ${a.sex}">${a.sex === 'F' ? '♀' : '♂'}</div>`;
 function flock() {
   const chip = (k, l) => `<button class="chip${ui.sex === k ? ' on' : ''}" data-act="flockSex" data-id="${k}">${l}</button>`;
-  return `<div class="card">
-    <input id="q" type="search" placeholder="🔍 بحث بالاسم أو الرقم أو اللون" value="${esc(ui.q)}" autocomplete="off">
-    <div class="chips">${chip('all', 'الكل')}${chip('F', '♀ إناث')}${chip('M', '♂ ذكور')}${chip('L', 'صغار')}</div>
+  return `<div class="actions"><button class="btn pri" data-act="addAnimal">+ رأس جديد</button><button class="btn" data-act="bulkAdd">+ إضافة عدد</button></div>
+  <div class="card">
+    <input id="q" type="search" inputmode="search" placeholder="🔍 ابحث برقم الرأس" value="${esc(ui.q)}" autocomplete="off">
+    <div class="chips">${chip('all', 'الكل')}${chip('F', '♀ إناث')}${chip('M', '♂ ذكور')}${chip('L', 'صغار')}${chip('NP', 'بدون صورة')}</div>
     <select id="stSel">${opts([['alive', 'الأحياء'], ['all', 'كل الحالات'], ['sold', 'المباعة'], ['dead', 'النافقة'], ['slaughtered', 'المذبوحة'], ['lost', 'المفقودة']], ui.st)}</select>
   </div>
-  <div id="flockList">${flockList()}</div>
-  <button class="fab" data-act="addAnimal" aria-label="إضافة رأس">+</button>`;
+  <div id="flockList">${flockList()}</div>`;
 }
 function flockList() {
-  const q = ui.q.trim();
+  const q = digits(ui.q).trim();
   const list = S.animals.filter(a =>
     (ui.st === 'all' || a.status === ui.st) &&
-    (ui.sex === 'all' || (ui.sex === 'L' ? isLamb(a) : a.sex === ui.sex)) &&
-    (!q || (a.tag + ' ' + (a.color || '')).includes(q))
-  ).sort(byTag);
+    (ui.sex === 'all' || (ui.sex === 'L' ? isLamb(a) : ui.sex === 'NP' ? !a.thumb : a.sex === ui.sex)) &&
+    (!q || a.tag.startsWith(q) || (a.notes || '').includes(q))
+  ).sort(byNum);
   if (!list.length) return `<div class="card empty">${S.animals.length ? 'لا نتائج مطابقة' : 'لا توجد رؤوس مسجّلة بعد'}</div>`;
   const preg = new Set(activeMatings().map(m => m.femaleId));
   return `<div class="sub" style="margin:0 4px 8px">${list.length} رأس</div>` + list.map(a => `
     <div class="card item" data-act="viewAnimal" data-id="${a.id}">
-      <div class="sx ${a.sex}">${a.sex === 'F' ? '♀' : '♂'}</div>
-      <div class="sp"><b>${esc(a.tag)}</b>
-        <div class="sub">${esc(ageText(a))}${a.color ? ' · ' + esc(a.color) : ''}${a.motherId ? ' · أمها/أمه ' + esc(aName(a.motherId)) : ''}</div></div>
+      ${avatar(a)}
+      <div class="sp"><b class="num">${esc(a.tag)}</b> <span class="sub">${sexT(a.sex)}</span>
+        <div class="sub">${esc(ageText(a))}${a.notes ? ' · ' + esc(clip(a.notes, 28)) : ''}</div></div>
       <div class="col" style="align-items:flex-end">
         ${a.status !== 'alive' ? `<span class="b ${a.status === 'sold' ? 'gray' : 'bad'}">${STATUS[a.status]}</span>` : ''}
         ${preg.has(a.id) ? '<span class="b warn">حامل</span>' : ''}
@@ -321,38 +478,67 @@ function flockList() {
 /* ---- الولادات ---- */
 function births() {
   const act = activeMatings().sort((a, b) => a.expected.localeCompare(b.expected));
-  const hist = S.matings.filter(m => m.status !== 'pregnant').sort((a, b) => (b.birthDate || b.date).localeCompare(a.birthDate || a.date));
-  let h = '<h2>الحوامل</h2>';
-  if (!act.length) h += '<div class="card empty" style="padding:16px">لا توجد حوامل مسجّلة.<br>اضغط + لتسجيل تلقيح جديد.</div>';
+  const hist = S.matings.filter(m => m.status !== 'pregnant').sort((a, b) => (b.birthDate || b.date || '').localeCompare(a.birthDate || a.date || ''));
+  const soon = act.filter(m => diffDays(m.expected, today()) <= 30).length;
+  const fs = [...femaleStats().entries()].map(([id, s]) => ({a: animal(id), s})).filter(x => x.a).sort((x, y) => byNum(x.a, y.a));
+  let h = `<div class="actions"><button class="btn pri" data-act="addMating">+ تسجيل تزاوج</button><button class="btn" data-act="addBirth">+ تسجيل ولادة</button></div>
+  <div class="stats" style="grid-template-columns:repeat(2,1fr)"><div class="stat"><b>${act.length}</b><span>حوامل الآن</span></div><div class="stat"><b>${soon}</b><span>ولادات خلال 30 يوماً</span></div></div>
+  <h2>الحوامل ومواعيد الولادة المتوقعة</h2>`;
+  if (!act.length) h += '<div class="card empty" style="padding:16px">لا توجد حوامل مسجّلة.<br>سجّل تزاوجاً ليظهر موعد الولادة.</div>';
   act.forEach(m => {
-    const d = diffDays(m.expected, today());
+    const d = diffDays(m.expected, today()), f = animal(m.femaleId);
     const pct = Math.max(0, Math.min(100, diffDays(today(), m.date) / S.settings.gest * 100));
-    h += `<div class="card">
-      <div class="row"><div class="sp"><b>${esc(aName(m.femaleId))}</b>
-        <div class="sub">تلقيح ${fmtD(m.date)}${m.maleId ? ' · الفحل ' + esc(aName(m.maleId)) : ''}</div></div>
-        <span class="b ${d < 0 ? 'bad' : d <= S.settings.remind ? 'warn' : ''}">${rel(d)}</span></div>
-      <div class="sub" style="margin-top:6px">الولادة المتوقعة: <b style="color:var(--ink)">${fmtD(m.expected)}</b></div>
-      <div class="bar"><i style="width:${pct}%"></i></div>
-      <div class="row" style="margin-top:10px;flex-wrap:wrap">
-        <button class="btn pri sm" data-act="birth" data-id="${m.id}">ولدت ✓</button>
-        <button class="btn sm" data-act="failMating" data-id="${m.id}">لم تحمل / أجهضت</button>
-        <button class="btn sm danger" data-act="delMating" data-id="${m.id}" aria-label="حذف">🗑</button></div></div>`;
+    h += `<div class="card item" data-act="matMenu" data-id="${m.id}">${avatar(f)}
+      <div class="sp"><b class="num">${esc(f.tag)}</b> <span class="b ${d < 0 ? 'bad' : d <= S.settings.remind ? 'warn' : ''}">${rel(d)}</span>
+        <div class="sub">تزاوج ${fmtD(m.date)} · متوقعة <b style="color:var(--ink)">${fmtD(m.expected)}</b></div>
+        <div class="bar"><i style="width:${pct}%"></i></div></div>
+      <button class="btn pri sm" data-act="birth" data-id="${m.id}">ولدت ✓</button></div>`;
   });
+  if (fs.length) {
+    h += '<h2>المواليد لكل أنثى</h2><div class="card">' + fs.map(({a, s}) =>
+      `<div class="kv"><span><b class="num" style="font-size:17px;color:var(--ink)">${esc(a.tag)}</b></span><span>${s.times} ${s.times === 1 ? 'ولادة' : 'ولادات'} · ${s.males + s.females} مولود (♂${s.males} ♀${s.females})${s.still ? ' · ميتة ' + s.still : ''}</span></div>`).join('') + '</div>';
+  }
   h += '<h2>سجل الولادات</h2>';
   if (!hist.length) h += '<div class="card empty" style="padding:16px">لا يوجد سجل بعد</div>';
   hist.forEach(m => {
-    const lambs = (m.lambIds || []).map(aName).join('، ');
-    h += `<div class="card"><div class="row"><div class="sp"><b>${esc(aName(m.femaleId))}</b>
-      <div class="sub">${m.status === 'born' ? `ولدت ${fmtD(m.birthDate)} · ${m.lambsCount} ${m.lambsCount ? '(' + esc(lambs) + ')' : 'مولود'}` : `لم تحمل / أجهضت · ${fmtD(m.birthDate)}`}</div></div>
+    h += `<div class="card"><div class="row"><div class="sp"><b class="num" style="font-size:17px">${esc(aNum(m.femaleId))}</b>
+      <div class="sub">${m.status === 'born'
+        ? `ولدت ${fmtD(m.birthDate)} · ♂${m.males || 0} ♀${m.females || 0}${m.stillborn ? ' · ميتة ' + m.stillborn : ''}`
+        : `لم تحمل / أجهضت · ${fmtD(m.birthDate)}`}</div></div>
       <button class="btn sm danger" data-act="delMating" data-id="${m.id}" aria-label="حذف">🗑</button></div></div>`;
   });
-  return h + '<button class="fab" data-act="addMating" aria-label="تلقيح جديد">+</button>';
+  return h;
+}
+
+/* ---- الحركة: شراء وبيع ونفوق ---- */
+function moves() {
+  const ev = events(), cnt = t => ev.filter(e => e.type === t).length, amt = t => sumAmt(ev.filter(e => e.type === t));
+  const net = amt('sell') - amt('buy');
+  const tile = (n, l, s) => `<div class="stat"><b>${n}</b><span>${l}</span>${s ? `<small>${s}</small>` : ''}</div>`;
+  const groups = groupEvents(ev.filter(e => ui.mv === 'all' || e.type === ui.mv));
+  let h = `<div class="actions"><button class="btn pri" data-act="buyAdd">+ شراء</button><button class="btn" data-act="addMove">+ بيع / نفوق / ذبح</button></div>
+  <div class="stats">
+    ${tile(cnt('buy'), 'شراء', fmtN(amt('buy')) + ' أوقية')}
+    ${tile(cnt('sell'), 'بيع', fmtN(amt('sell')) + ' أوقية')}
+    <div class="stat"><b class="amt ${net >= 0 ? 'in' : 'out'}" style="font-size:20px">${net < 0 ? '−' : ''}${fmtN(Math.abs(net))}</b><span>صافي (بيع − شراء)</span></div>
+    ${tile(cnt('dead'), 'نفوق')}${tile(cnt('slaughter'), 'ذبح')}${tile(cnt('lost'), 'فقدان')}
+  </div>
+  <div class="chips">${[['all', 'الكل'], ...Object.entries(EVT)].map(([k, l]) => `<button class="chip${ui.mv === k ? ' on' : ''}" data-act="mvFilter" data-id="${k}">${l}</button>`).join('')}</div>`;
+  if (!groups.length) h += '<div class="card empty" style="padding:16px">لا توجد حركات مسجّلة</div>';
+  groups.forEach(g => {
+    const tot = sumAmt(g.items);
+    h += `<div class="card item" data-act="viewMove" data-id="${esc(g.key)}"><div class="sp">
+      <div><span class="b ${g.type === 'buy' ? '' : g.type === 'sell' ? 'warn' : 'bad'}">${EVT[g.type]}</span> <b>${g.items.length} رأس</b> <span class="sub">${fmtD(g.date)}</span></div>
+      <div class="sub">الأرقام: ${esc(clip(ranges(g.items.map(e => Number(e.a.tag))), 60))}</div></div>
+      ${tot ? `<b class="amt">${fmtN(tot)}</b>` : ''}<span class="sub">‹</span></div>`;
+  });
+  return h;
 }
 
 /* ---- الصحة ---- */
 function health() {
   const open = S.health.filter(h => h.nextDue && !h.remindDone).sort((a, b) => a.nextDue.localeCompare(b.nextDue));
-  let h = '';
+  let h = '<div class="actions"><button class="btn pri" data-act="addHealth">+ تلقيح / مرض / علاج</button></div>';
   if (open.length) {
     h += '<h2>تذكيرات قادمة</h2>';
     open.forEach(r => {
@@ -367,315 +553,372 @@ function health() {
   h += '<h2>السجل</h2><div class="chips">' +
     [['all', 'الكل'], ...Object.entries(HTYPES)].map(([k, l]) => `<button class="chip${ui.htype === k ? ' on' : ''}" data-act="htype" data-id="${k}">${l}</button>`).join('') + '</div>';
   const list = S.health.filter(r => ui.htype === 'all' || r.type === ui.htype).sort((a, b) => b.date.localeCompare(a.date));
-  if (!list.length) h += '<div class="card empty" style="padding:16px">لا توجد سجلات صحية.<br>اضغط + لإضافة تلقيح أو علاج.</div>';
+  if (!list.length) h += '<div class="card empty" style="padding:16px">لا توجد سجلات.<br>سجّل التلقيحات والأمراض والعلاجات هنا.</div>';
   list.forEach(r => {
     h += `<div class="card item" data-act="editHealth" data-id="${r.id}"><div class="sp">
-      <div><span class="b">${HTYPES[r.type]}</span> <b>${esc(r.product || '')}</b></div>
-      <div class="sub">${fmtD(r.date)} · ${esc(targetText(r))}${r.notes ? ' · ' + esc(r.notes) : ''}</div></div><span class="sub">‹</span></div>`;
-  });
-  return h + '<button class="fab" data-act="addHealth" aria-label="سجل صحي جديد">+</button>';
-}
-
-/* ---- الحساب ---- */
-function money() {
-  const [y, mo] = ui.month.split('-').map(Number);
-  const list = S.tx.filter(t => t.date.startsWith(ui.month)).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
-  const inc = sumTx(list, 'in'), out = sumTx(list, 'out'), net = inc - out;
-  const tot = sumTx(S.tx, 'in') - sumTx(S.tx, 'out');
-  let h = `<div class="month"><button class="btn sm" data-act="monthShift" data-id="1" aria-label="الشهر السابق">›</button><b>${MN[mo - 1]} ${y}</b><button class="btn sm" data-act="monthShift" data-id="-1" aria-label="الشهر التالي">‹</button></div>
-  <div class="stats">
-    <div class="stat"><b class="amt in">${fmtN(inc)}</b><span>دخل</span></div>
-    <div class="stat"><b class="amt out">${fmtN(out)}</b><span>مصاريف</span></div>
-    <div class="stat"><b class="amt ${net >= 0 ? 'in' : 'out'}">${net < 0 ? '−' : ''}${fmtN(Math.abs(net))}</b><span>الصافي</span></div>
-  </div>
-  <div class="sub" style="text-align:center;margin-bottom:8px">الصافي منذ البداية: <b class="amt ${tot >= 0 ? 'in' : 'out'}">${tot < 0 ? '−' : ''}${fmtN(Math.abs(tot))}</b> أوقية</div>`;
-  const byCat = {};
-  list.filter(t => t.type === 'out').forEach(t => { byCat[t.cat] = (byCat[t.cat] || 0) + Number(t.amount); });
-  const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-  if (cats.length) {
-    h += '<div class="card"><b style="font-size:14px">المصاريف حسب النوع</b>' + cats.map(([c, v]) =>
-      `<div style="margin-top:8px"><div class="row"><span class="sp">${esc(c)}</span><span class="amt">${fmtN(v)}</span></div><div class="bar out"><i style="width:${v / out * 100}%"></i></div></div>`).join('') + '</div>';
-  }
-  h += '<h2>العمليات</h2>';
-  if (!list.length) h += '<div class="card empty" style="padding:16px">لا عمليات في هذا الشهر</div>';
-  list.forEach(t => {
-    h += `<div class="card item" data-act="editTx" data-id="${t.id}"><div class="sp"><b>${esc(t.cat)}</b>
-      <div class="sub">${fmtD(t.date)}${t.animalId ? ' · ' + esc(aName(t.animalId)) : ''}${t.note ? ' · ' + esc(t.note) : ''}</div></div>
-      <b class="amt ${t.type}">${t.type === 'in' ? '+' : '−'}${fmtN(t.amount)}</b></div>`;
-  });
-  return h + '<button class="fab" data-act="addTx" aria-label="عملية جديدة">+</button>';
-}
-
-/* ---- العدّ اليومي ---- */
-function count() {
-  const exp = alive().length;
-  if (ui.count == null) ui.count = exp;
-  const hist = S.counts.slice().sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 30);
-  let h = '';
-  if (ui.countMsg) {
-    h += `<div class="card al ${ui.countMsg.lvl}" style="cursor:default"><span class="e">${ui.countMsg.e}</span><div class="sp">${ui.countMsg.t}${ui.countMsg.lvl === 'bad' ? '<div style="margin-top:8px"><button class="btn sm" data-act="go" data-id="flock">فتح سجل القطيع</button></div>' : ''}</div></div>`;
-  }
-  h += `<div class="card" style="text-align:center">
-    <div class="sub">المسجّل حيّاً في القطيع</div><b style="font-size:28px">${exp}</b>
-    <div class="sub" style="margin-top:10px">عدّ الآن بالضغط على + مع كل رأس</div>
-    <div class="counter"><button data-act="cntMinus" aria-label="إنقاص">−</button>
-      <input id="cnt" type="number" inputmode="numeric" min="0" value="${ui.count}">
-      <button class="p" data-act="cntPlus" aria-label="زيادة">+</button></div>
-    <div class="f" style="text-align:start"><input id="cntNote" placeholder="ملاحظة (اختياري) — صباح / مساء..." value=""></div>
-    <button class="btn pri block" data-act="cntSave">حفظ العدّ</button></div>
-  <h2>آخر العمليات</h2>`;
-  if (!hist.length) h += '<div class="card empty" style="padding:16px">لا يوجد عدّ مسجّل بعد</div>';
-  hist.forEach(c => {
-    const d = c.actual - c.expected;
-    h += `<div class="card item" style="cursor:default"><div class="sp"><b>${c.actual}</b> <span class="sub">من ${c.expected} مسجّل</span>
-      <div class="sub">${fmtD(c.date)} · ${esc(c.time)}${c.note ? ' · ' + esc(c.note) : ''}</div></div>
-      <span class="b ${d === 0 ? '' : d < 0 ? 'bad' : 'warn'}">${d === 0 ? 'مطابق' : d < 0 ? 'ينقص ' + (-d) : 'يزيد ' + d}</span>
-      <button class="btn sm danger" data-act="delCount" data-id="${c.id}" aria-label="حذف">✕</button></div>`;
+      <div><span class="b ${r.type === 'disease' ? 'bad' : ''}">${HTYPES[r.type]}</span> <b>${esc(r.product || '')}</b></div>
+      <div class="sub">${fmtD(r.date)} · ${esc(targetText(r))}${r.notes ? ' · ' + esc(clip(r.notes, 40)) : ''}</div></div><span class="sub">‹</span></div>`;
   });
   return h;
 }
 
-/* ============ النماذج ============ */
+/* ---- التقارير ---- */
+function summaryRows() {
+  const A = alive(), ev = events(), c = t => ev.filter(e => e.type === t).length, s = t => sumAmt(ev.filter(e => e.type === t));
+  const born = S.matings.filter(m => m.status === 'born');
+  const soon = activeMatings().filter(m => diffDays(m.expected, today()) <= 30).length;
+  return [
+    ['تاريخ التقرير', {d: today()}],
+    ['إجمالي القطيع (الأحياء)', A.length],
+    ['الإناث', A.filter(a => a.sex === 'F').length],
+    ['الذكور', A.filter(a => a.sex === 'M').length],
+    ['الصغار (أقل من 6 أشهر)', A.filter(isLamb).length],
+    ['الحوامل حالياً', activeMatings().length],
+    ['ولادات متوقعة خلال 30 يوماً', soon],
+    ['إجمالي المواليد المسجّلة (أحياء)', born.reduce((x, m) => x + (m.males || 0) + (m.females || 0), 0)],
+    ['مواليد ميتة عند الولادة', born.reduce((x, m) => x + (m.stillborn || 0), 0)],
+    ['عدد رؤوس المشتريات', c('buy')], ['قيمة المشتريات (أوقية)', s('buy')],
+    ['عدد رؤوس المبيعات', c('sell')], ['قيمة المبيعات (أوقية)', s('sell')],
+    ['الصافي: مبيعات − مشتريات (أوقية)', s('sell') - s('buy')],
+    ['النافقة', c('dead')], ['المذبوحة', c('slaughter')], ['المفقودة', c('lost')]
+  ];
+}
+function reports() {
+  return `<div class="card"><b>ملخص القطيع</b>${summaryRows().map(([k, v]) =>
+    `<div class="kv"><span>${k}</span><span class="amt">${v && v.d ? fmtD(v.d) : fmtN(v)}</span></div>`).join('')}</div>
+  <div class="col">
+    <button class="btn pri block" data-act="xlsx">📥 تنزيل تقرير Excel</button>
+    <button class="btn block" data-act="xlsxShare">📤 إرسال التقرير (واتساب...)</button></div>
+  <p class="sub">يحتوي ملف Excel على الأوراق: ملخص، القطيع، التزاوج والولادات، المواليد لكل أنثى، الحركة، الصحة. الصور لا تدخل في Excel؛ للاحتفاظ بها استعمل النسخة الاحتياطية من ⚙️.</p>`;
+}
+
+/* ================= النماذج ================= */
 const forms = {};
 
-/* ---- رأس ---- */
+/* ---- رأس واحد ---- */
 function animalForm(id) {
-  const a = id ? animal(id) : null, v = a || {};
-  const females = S.animals.filter(x => x.sex === 'F' && x.id !== id).sort(byTag).map(x => [x.id, x.tag]);
-  const males = S.animals.filter(x => x.sex === 'M' && x.id !== id).sort(byTag).map(x => [x.id, x.tag]);
-  openSheet(a ? 'تعديل: ' + a.tag : 'رأس جديد', `<form data-form="animal" data-id="${id || ''}">
-    <div class="f"><label>الاسم أو الرقم *</label><input name="tag" required value="${esc(v.tag || '')}" autocomplete="off"></div>
+  const a = id ? animal(id) : null, v = a || {tag: String(nextNum()), origin: 'initial', originDate: today()};
+  formPhoto = null;
+  openSheet(a ? 'تعديل الرأس ' + a.tag : 'رأس جديد', `<form data-form="animal" data-id="${id || ''}">
+    <div class="f"><label>رقم الرأس *</label><input name="tag" required inputmode="numeric" value="${esc(v.tag || '')}" autocomplete="off"></div>
     <div class="f"><label>الجنس</label><div class="seg">
       <label><input type="radio" name="sex" value="F" ${(v.sex || 'F') === 'F' ? 'checked' : ''}><span>♀ أنثى</span></label>
       <label><input type="radio" name="sex" value="M" ${v.sex === 'M' ? 'checked' : ''}><span>♂ ذكر</span></label></div></div>
-    <div class="f"><label>تاريخ الميلاد</label><input type="date" name="birth" value="${v.birth || ''}" max="${today()}"></div>
-    <div class="f"><label>أو العمر التقريبي بالأشهر (إن لم تعرف التاريخ)</label><input type="number" name="ageMonths" min="0" max="240" inputmode="numeric" placeholder="مثال: 18"></div>
-    <div class="f"><label>الأم</label><select name="motherId">${opts([['', 'غير معروفة'], ...females], v.motherId || '')}</select></div>
-    <div class="f"><label>الأب</label><select name="sireId">${opts([['', 'غير معروف'], ...males], v.sireId || '')}</select></div>
-    <div class="f"><label>اللون / العلامة</label><input name="color" value="${esc(v.color || '')}" placeholder="مثال: أسود، رأس أبيض"></div>
-    <div class="f"><label>ملاحظات</label><textarea name="notes">${esc(v.notes || '')}</textarea></div>
-    <button class="btn pri block">حفظ</button></form>`);
+    <div class="f"><label>الصورة</label><div class="row"><div class="ph" id="phPrev">${a && a.thumb ? `<img src="${esc(a.thumb)}" alt="">` : '🐐'}</div>
+      <div class="col sp"><button type="button" class="btn sm" data-act="phCam">📷 التقاط صورة</button><button type="button" class="btn sm" data-act="phGal">🖼 من المعرض</button>
+      <button type="button" class="btn sm danger" data-act="phDel" id="phDel" ${a && a.thumb ? '' : 'hidden'}>إزالة الصورة</button></div></div>
+      <input type="file" id="phCamIn" accept="image/*" capture="environment" hidden><input type="file" id="phGalIn" accept="image/*" hidden></div>
+    <div class="f"><label>تاريخ الميلاد (إن عُرف)</label><input type="date" name="birth" value="${v.birth || ''}" max="${today()}"></div>
+    <div class="f"><label>أو العمر التقريبي بالأشهر</label><input type="number" name="ageMonths" min="0" max="240" inputmode="numeric" placeholder="مثال: 18"></div>
+    <div class="f"><label>علامة مميزة / ملاحظة</label><input name="notes" value="${esc(v.notes || '')}" placeholder="مثال: أسود، قرن مكسور"></div>
+    <div class="f"><label>المصدر</label><select name="origin">${opts(Object.entries(ORIGIN), v.origin || 'initial')}</select></div>
+    <div id="buyBox" hidden><div class="f"><label>تاريخ الشراء</label><input type="date" name="originDate" value="${v.originDate || today()}" max="${today()}"></div>
+      <div class="f"><label>سعر الشراء (أوقية)</label><input type="number" name="buyPrice" min="0" step="any" inputmode="decimal" value="${v.buyPrice || ''}"></div></div>
+    <button class="btn pri block">حفظ</button></form>`, b => {
+    const sel = $('[name=origin]', b), upd = () => { $('#buyBox', b).hidden = sel.value !== 'bought'; };
+    sel.addEventListener('change', upd); upd();
+  });
 }
-forms.animal = (fd, f) => {
-  const id = f.dataset.id, tag = fd.get('tag').trim();
-  if (!tag) return;
-  if (S.animals.some(x => x.id !== id && x.tag === tag && x.status === 'alive')) { toast('هذا الاسم / الرقم مستعمل لرأس حيّ آخر'); return; }
+forms.animal = async (fd, f) => {
+  const id = f.dataset.id, tag = String(Number(digits(fd.get('tag')).trim()));
+  if (!/^[1-9]\d{0,4}$/.test(tag)) { toast('اكتب رقماً صحيحاً للرأس'); return; }
+  if (S.animals.some(x => x.id !== id && x.tag === tag && x.status === 'alive')) { toast('الرقم ' + tag + ' مستعمل لرأس حيّ آخر'); return; }
   let birth = fd.get('birth') || '', approx = false;
   if (id) { const o = animal(id); if (o.approx && birth === o.birth) approx = true; }
   const am = fd.get('ageMonths');
   if (!birth && am !== '' && am != null) { birth = addDays(today(), -Math.round(Number(am) * 30.44)); approx = true; }
-  const data = {tag, sex: fd.get('sex'), birth, approx, motherId: fd.get('motherId') || '', sireId: fd.get('sireId') || '', color: fd.get('color').trim(), notes: fd.get('notes').trim()};
-  if (id) Object.assign(animal(id), data);
-  else S.animals.push(Object.assign({id: uid(), status: 'alive', statusDate: '', statusNote: '', created: today()}, data));
+  const origin = fd.get('origin');
+  const data = {tag, sex: fd.get('sex'), birth, approx, notes: fd.get('notes').trim(), origin,
+    originDate: origin === 'bought' ? (fd.get('originDate') || today()) : (origin === 'born' && id ? animal(id).originDate : ''),
+    buyPrice: origin === 'bought' ? Number(fd.get('buyPrice') || 0) : 0};
+  let a;
+  if (id) { a = animal(id); Object.assign(a, data); }
+  else { a = newAnimal(data); S.animals.push(a); }
+  if (formPhoto) {
+    if (formPhoto.remove) { PDB.del(a.id).catch(() => {}); a.thumb = ''; }
+    else {
+      a.thumb = formPhoto.thumb;
+      try { await PDB.put(a.id, formPhoto.full); } catch (e) { toast('حُفظت الصورة المصغّرة فقط'); }
+    }
+  }
   save(); closeSheet(); toast('تم الحفظ'); render();
 };
 
+/* ---- إضافة عدد من الرؤوس (أو شراء) ---- */
+function bulkForm(origin) {
+  const bought = origin === 'bought';
+  openSheet(bought ? 'شراء رؤوس' : 'إضافة عدد من الرؤوس', `<form data-form="bulk">
+    <div class="hint" style="margin-bottom:10px">اكتب عدد الرؤوس. ستُسجَّل بأرقام متسلسلة، ثم تضيف لكل رأس صورته وتعدّل رقمه إن شئت.</div>
+    <div class="row"><div class="f sp"><label>عدد الإناث</label><input type="number" name="nf" min="0" max="3000" inputmode="numeric" value="0"></div>
+      <div class="f sp"><label>عدد الذكور</label><input type="number" name="nm" min="0" max="3000" inputmode="numeric" value="0"></div></div>
+    <div class="f"><label>تبدأ الأرقام من</label><input type="number" name="start" min="1" inputmode="numeric" value="${nextNum()}"><div class="hint" id="bulkHint"></div></div>
+    <div class="f"><label>المصدر</label><div class="seg">
+      <label><input type="radio" name="origin" value="initial" ${bought ? '' : 'checked'}><span>عندي من قبل</span></label>
+      <label><input type="radio" name="origin" value="bought" ${bought ? 'checked' : ''}><span>شراء جديد</span></label></div></div>
+    <div id="buyBox" hidden>
+      <div class="f"><label>تاريخ الشراء</label><input type="date" name="originDate" value="${today()}" max="${today()}"></div>
+      <div class="f"><label>سعر الرأس (أوقية)</label><input type="number" name="buyPrice" min="0" step="any" inputmode="decimal"></div>
+      <div class="f"><label>ملاحظة (البائع...)</label><input name="note"></div></div>
+    <button class="btn pri block">إضافة</button></form>`, b => {
+    const g = n => Number($(`[name=${n}]`, b).value) || 0;
+    const upd = () => {
+      const nf = g('nf'), nm = g('nm'), st = g('start');
+      $('#buyBox', b).hidden = b.querySelector('[name=origin]:checked').value !== 'bought';
+      $('#bulkHint', b).textContent = nf + nm ? `ستُسجَّل ${nf + nm} رأساً: ${nf ? 'الإناث من ' + st + ' إلى ' + (st + nf - 1) : ''}${nf && nm ? '، ' : ''}${nm ? 'الذكور من ' + (st + nf) + ' إلى ' + (st + nf + nm - 1) : ''}` : '';
+    };
+    const fm = $('form', b); fm.addEventListener('input', upd); fm.addEventListener('change', upd); upd();
+  });
+}
+forms.bulk = fd => {
+  const nf = Math.floor(Number(fd.get('nf')) || 0), nm = Math.floor(Number(fd.get('nm')) || 0), st = Math.floor(Number(fd.get('start')) || 0);
+  if (nf + nm < 1) { toast('اكتب عدد الإناث أو الذكور'); return; }
+  if (nf + nm > 3000 || st < 1) { toast('تحقق من الأعداد'); return; }
+  const taken = new Set(alive().map(a => a.tag)), clash = [];
+  for (let n = st; n < st + nf + nm; n++) if (taken.has(String(n))) clash.push(n);
+  if (clash.length) { toast('أرقام مستعملة: ' + clip(ranges(clash), 40) + '. غيّر رقم البداية'); return; }
+  const origin = fd.get('origin'), bought = origin === 'bought';
+  for (let i = 0; i < nf + nm; i++) {
+    S.animals.push(newAnimal({tag: String(st + i), sex: i < nf ? 'F' : 'M', origin,
+      originDate: bought ? (fd.get('originDate') || today()) : '', originNote: bought ? (fd.get('note') || '').trim() : '',
+      buyPrice: bought ? Number(fd.get('buyPrice') || 0) : 0}));
+  }
+  save(); closeSheet(); toast(`تمت إضافة ${nf + nm} رأس`);
+  if (bought) ui.tab = 'moves'; else ui.tab = 'flock';
+  render();
+};
+
+/* ---- تفاصيل رأس ---- */
 function animalDetail(id) {
   const a = animal(id); if (!a) return;
-  const kids = S.animals.filter(x => x.motherId === id).sort(byTag);
-  const hs = S.health.filter(h => (h.all ? (!a.birth || a.birth <= h.date) && (!a.statusDate || h.date <= a.statusDate) : (h.animalIds || []).includes(id)))
+  ui.detId = id;
+  const bs = birthsOf(id).sort((x, y) => y.birthDate.localeCompare(x.birthDate));
+  const hs = S.health.filter(h => h.all ? ((!a.birth || a.birth <= h.date) && (!a.statusDate || h.date <= a.statusDate)) : (h.animalIds || []).includes(id))
     .sort((x, y) => y.date.localeCompare(x.date)).slice(0, 6);
   const isPreg = activeMatings().some(m => m.femaleId === id);
   const kv = (k, v) => v ? `<div class="kv"><span>${k}</span><span>${v}</span></div>` : '';
-  openSheet(a.tag, `
+  const tot = bs.reduce((s, m) => s + (m.males || 0) + (m.females || 0), 0);
+  openSheet('الرأس ' + a.tag, `
+    ${a.thumb ? `<img class="detimg" id="detImg" src="${esc(a.thumb)}" alt="">` : '<div class="noimg">لا توجد صورة لهذا الرأس</div>'}
+    <div class="row" style="margin-bottom:12px"><button class="btn sm sp" data-act="detCam">📷 ${a.thumb ? 'صورة جديدة' : 'التقاط صورة'}</button><button class="btn sm sp" data-act="detGal">🖼 من المعرض</button></div>
     <div class="card">
-      ${kv('الجنس', a.sex === 'F' ? '♀ أنثى' : '♂ ذكر')}
+      ${kv('الجنس', sexT(a.sex))}
       ${kv('الحالة', `<span class="b ${a.status === 'alive' ? '' : 'bad'}">${STATUS[a.status]}</span>${a.statusDate ? ' ' + fmtD(a.statusDate) : ''}`)}
+      ${a.status === 'sold' && a.price ? kv('سعر البيع', `<span class="amt">${fmtN(a.price)}</span>`) : ''}
+      ${kv('ملاحظة الحالة', esc(a.statusNote || ''))}
       ${kv('السن', esc(ageText(a)))}
       ${kv('تاريخ الميلاد', a.birth ? fmtD(a.birth) : '')}
-      ${kv('الأم', a.motherId ? esc(aName(a.motherId)) : '')}
-      ${kv('الأب', a.sireId ? esc(aName(a.sireId)) : '')}
-      ${kv('اللون / العلامة', esc(a.color || ''))}
-      ${kv('ملاحظة الحالة', esc(a.statusNote || ''))}
-      ${kv('ملاحظات', esc(a.notes || ''))}
+      ${kv('المصدر', ORIGIN[a.origin] + (a.origin === 'bought' ? ` · ${fmtD(a.originDate)}${a.buyPrice ? ' · ' + fmtN(a.buyPrice) : ''}` : ''))}
+      ${kv('علامة / ملاحظة', esc(a.notes || ''))}
       ${isPreg ? kv('الحمل', '<span class="b warn">حامل</span>') : ''}
     </div>
-    ${kids.length ? `<h2>صغارها (${kids.length})</h2><div class="card">${kids.map(k => `<span class="b ${k.status === 'alive' ? '' : 'gray'}" style="margin:2px">${esc(k.tag)}</span>`).join(' ')}</div>` : ''}
+    ${a.sex === 'F' && bs.length ? `<h2>الولادات: ${bs.length} · المواليد: ${tot}</h2><div class="card">${bs.map(m => `<div class="kv"><span>${fmtD(m.birthDate)}</span><span>♂${m.males || 0} ♀${m.females || 0}${m.stillborn ? ' · ميتة ' + m.stillborn : ''}</span></div>`).join('')}</div>` : ''}
     ${hs.length ? `<h2>آخر السجلات الصحية</h2><div class="card">${hs.map(h => `<div class="kv"><span>${fmtD(h.date)}</span><span>${HTYPES[h.type]}${h.product ? ' — ' + esc(h.product) : ''}</span></div>`).join('')}</div>` : ''}
     <div class="col" style="margin-top:14px">
-      ${a.sex === 'F' && a.status === 'alive' && !isPreg ? `<button class="btn block" data-act="newMating" data-id="${id}">🍼 تسجيل تلقيح</button>` : ''}
+      ${a.sex === 'F' && a.status === 'alive' && !isPreg ? `<button class="btn block" data-act="newMating" data-id="${id}">🍼 تسجيل تزاوج لهذه الأنثى</button>` : ''}
       <div class="row"><button class="btn sp" data-act="editAnimal" data-id="${id}">✏️ تعديل</button>
         <button class="btn sp" data-act="statusAnimal" data-id="${id}">تغيير الحالة</button>
         <button class="btn danger" data-act="delAnimal" data-id="${id}" aria-label="حذف">🗑</button></div>
     </div>`);
+  if (a.thumb) PDB.get(id).then(src => { const im = $('#detImg'); if (im && src && ui.detId === id) im.src = src; }).catch(() => {});
+}
+async function savePhotoFor(id, file) {
+  const a = animal(id); if (!a || !file) return;
+  try {
+    const p = await processPhoto(file);
+    a.thumb = p.thumb;
+    try { await PDB.put(id, p.full); } catch (e) { toast('حُفظت الصورة المصغّرة فقط'); }
+    save(); render(); animalDetail(id); toast('تم حفظ الصورة');
+  } catch (e) { toast('تعذّرت قراءة الصورة'); }
 }
 
+/* ---- حالة رأس واحد ---- */
 function statusForm(id) {
   const a = animal(id);
-  openSheet('حالة: ' + a.tag, `<form data-form="status" data-id="${id}">
+  openSheet('حالة الرأس ' + a.tag, `<form data-form="status" data-id="${id}">
     <div class="f"><label>الحالة</label><select name="st">${opts(Object.entries(STATUS), a.status)}</select></div>
     <div class="f"><label>التاريخ</label><input type="date" name="date" value="${a.statusDate || today()}" max="${today()}"></div>
-    <div class="f" id="priceF" hidden><label>سعر البيع (أوقية) — يُسجَّل في الحساب</label><input type="number" name="price" min="0" inputmode="decimal"></div>
+    <div class="f" id="priceF" hidden><label>سعر البيع (أوقية)</label><input type="number" name="price" min="0" step="any" inputmode="decimal" value="${a.price || ''}"></div>
     <div class="f"><label>ملاحظة (السبب، المشتري...)</label><input name="note" value="${esc(a.statusNote || '')}"></div>
     <button class="btn pri block">حفظ</button></form>`, b => {
-    const sel = $('[name=st]', b), upd = () => { $('#priceF', b).hidden = !(sel.value === 'sold' && a.status !== 'sold'); };
+    const sel = $('[name=st]', b), upd = () => { $('#priceF', b).hidden = sel.value !== 'sold'; };
     sel.addEventListener('change', upd); upd();
   });
 }
 forms.status = (fd, f) => {
-  const a = animal(f.dataset.id), st = fd.get('st'), date = fd.get('date') || today(), note = fd.get('note').trim();
-  const price = Number(fd.get('price') || 0);
-  const wasSold = a.status === 'sold';
-  a.status = st; a.statusDate = st === 'alive' ? '' : date; a.statusNote = st === 'alive' ? '' : note;
-  if (st === 'sold' && !wasSold && price > 0) S.tx.push({id: uid(), type: 'in', cat: 'بيع حيوان', amount: price, date, animalId: a.id, note: note || 'بيع ' + a.tag});
+  const a = animal(f.dataset.id), st = fd.get('st');
+  a.status = st; a.statusDate = st === 'alive' ? '' : (fd.get('date') || today());
+  a.statusNote = st === 'alive' ? '' : fd.get('note').trim();
+  a.price = st === 'sold' ? Number(fd.get('price') || 0) : 0;
   save(); closeSheet(); toast('تم تحديث الحالة'); render();
 };
 
-/* ---- تلقيح / ولادة ---- */
-function matingForm(femaleId) {
-  const busy = new Set(activeMatings().map(m => m.femaleId));
-  const fem = alive().filter(a => a.sex === 'F' && (!busy.has(a.id) || a.id === femaleId)).sort(byTag);
-  if (!fem.length) { toast('سجّل أنثى حيّة أولاً من «القطيع»'); return; }
-  const males = alive().filter(a => a.sex === 'M').sort(byTag).map(a => [a.id, a.tag]);
-  openSheet('تلقيح جديد', `<form data-form="mating">
-    <div class="f"><label>الأنثى *</label><select name="femaleId" required>${opts(fem.map(a => [a.id, a.tag]), femaleId || fem[0].id)}</select></div>
-    <div class="f"><label>الفحل (اختياري)</label><select name="maleId">${opts([['', 'غير معروف'], ...males], '')}</select></div>
-    <div class="f"><label>تاريخ التلقيح</label><input type="date" name="date" value="${today()}" max="${today()}" required>
-      <div class="hint" id="expHint"></div></div>
+/* ---- حركة جماعية: بيع / نفوق / ذبح / فقدان ---- */
+function moveForm(type) {
+  const A = alive();
+  if (!A.length) { toast('لا توجد رؤوس حيّة'); return; }
+  openSheet('بيع / نفوق / ذبح / فقدان', `<form data-form="move">
+    <div class="f"><div class="seg s4">${[['sell', 'بيع'], ['dead', 'نفوق'], ['slaughter', 'ذبح'], ['lost', 'فقدان']].map(([k, l]) =>
+      `<label><input type="radio" name="type" value="${k}" ${k === (type || 'sell') ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></div>
+    <div class="f"><label>الرؤوس (اختر أو اكتب أرقامها)</label>${pickerHTML('mv', A)}</div>
+    <div class="f"><label>التاريخ</label><input type="date" name="date" value="${today()}" max="${today()}" required></div>
+    <div class="f" id="priceBox"><label>سعر بيع الرأس الواحد (أوقية)</label><input type="number" name="price" min="0" step="any" inputmode="decimal"><div class="hint" id="totHint"></div></div>
+    <div class="f"><label>ملاحظة (السبب، المشتري...)</label><input name="note"></div>
     <button class="btn pri block">حفظ</button></form>`, b => {
+    const form = $('form', b); mountPicker(form, 'mv', A, []);
+    const upd = () => {
+      const sell = form.querySelector('[name=type]:checked').value === 'sell';
+      $('#priceBox', b).hidden = !sell;
+      const n = pickValue(form, 'mv', true).length, p = Number($('[name=price]', b).value) || 0;
+      $('#totHint', b).textContent = n && p ? `الإجمالي: ${fmtN(n * p)} أوقية (${n} رأس)` : '';
+    };
+    form.addEventListener('input', upd); form.addEventListener('change', upd); upd();
+  });
+}
+forms.move = (fd, f) => {
+  const ids = pickValue(f, 'mv'); if (!ids.length) { toast('اختر رأساً واحداً على الأقل'); return; }
+  const type = fd.get('type'), date = fd.get('date') || today(), note = fd.get('note').trim(), price = Number(fd.get('price') || 0);
+  ids.forEach(id => {
+    const a = animal(id);
+    a.status = EV2ST[type]; a.statusDate = date; a.statusNote = note; a.price = type === 'sell' ? price : 0;
+  });
+  save(); closeSheet(); toast(`تم تسجيل ${EVT[type]} ${ids.length} رأس`); render();
+};
+function moveGroupSheet(key) {
+  const [type, date] = key.split('|');
+  const items = events().filter(e => e.type === type && e.date === date).sort((x, y) => byNum(x.a, y.a));
+  openSheet(`${EVT[type]} — ${fmtD(date)}`, `<div class="card">${items.map(e => `<div class="item" style="padding:6px 0" data-act="viewAnimal" data-id="${e.a.id}">
+    ${avatar(e.a)}<div class="sp"><b class="num">${esc(e.a.tag)}</b> <span class="sub">${sexT(e.a.sex)}</span>${e.note ? `<div class="sub">${esc(e.note)}</div>` : ''}</div>
+    ${e.amount ? `<b class="amt">${fmtN(e.amount)}</b>` : ''}<span class="sub">‹</span></div>`).join('')}</div>
+    <div class="sub">اضغط على رأس لتعديل حالته أو إلغاء الحركة.</div>`);
+}
+
+/* ---- تزاوج جماعي ---- */
+function matingForm(preFemale) {
+  const busy = new Set(activeMatings().map(m => m.femaleId));
+  const fem = alive().filter(a => a.sex === 'F' && !busy.has(a.id));
+  if (!fem.length) { toast(S.animals.length ? 'لا توجد إناث متاحة للتزاوج' : 'سجّل رؤوس القطيع أولاً'); return; }
+  openSheet('تسجيل تزاوج', `<form data-form="mating">
+    <div class="f"><label>تاريخ التزاوج</label><input type="date" name="date" value="${today()}" max="${today()}" required><div class="hint" id="expHint"></div></div>
+    <div class="f"><label>الإناث (اختر أو اكتب أرقامها)</label>${pickerHTML('fm', fem, ['all', 'none'])}</div>
+    <div class="f"><label>رقم الفحل (اختياري)</label><input type="number" name="male" inputmode="numeric" min="1"></div>
+    <button class="btn pri block">حفظ</button></form>`, b => {
+    const form = $('form', b); mountPicker(form, 'fm', fem, preFemale ? [preFemale] : []);
     const inp = $('[name=date]', b), hint = $('#expHint', b);
     const upd = () => { hint.textContent = inp.value ? `الولادة المتوقعة: ${fmtD(addDays(inp.value, S.settings.gest))} (بعد ${S.settings.gest} يوماً)` : ''; };
     inp.addEventListener('input', upd); upd();
   });
 }
-forms.mating = fd => {
-  const date = fd.get('date'); if (!date) return;
-  S.matings.push({id: uid(), femaleId: fd.get('femaleId'), maleId: fd.get('maleId') || '', date, expected: addDays(date, S.settings.gest), status: 'pregnant', lambIds: []});
-  save(); closeSheet(); toast('تم تسجيل التلقيح'); ui.tab = 'births'; render();
+forms.mating = (fd, f) => {
+  const ids = pickValue(f, 'fm'), date = fd.get('date');
+  if (!date) return;
+  if (!ids.length) { toast('اختر أنثى واحدة على الأقل'); return; }
+  let maleId = '';
+  const mt = digits(fd.get('male')).trim();
+  if (mt) {
+    const m = alive().find(a => a.sex === 'M' && a.tag === String(Number(mt)));
+    if (!m) { toast('لا يوجد ذكر حيّ بالرقم ' + mt); return; }
+    maleId = m.id;
+  }
+  ids.forEach(id => S.matings.push({id: uid(), femaleId: id, maleId, date, expected: addDays(date, S.settings.gest), status: 'pregnant', kidIds: []}));
+  save(); closeSheet(); toast(`تم تسجيل تزاوج ${ids.length} أنثى`); ui.tab = 'births'; render();
 };
 
-function suggestTags(base, n) {
-  const used = new Set(S.animals.map(a => a.tag)), out = []; let k = 1;
-  for (let i = 0; i < n; i++) { let t; do { t = `${base}-${k++}`; } while (used.has(t)); used.add(t); out.push(t); }
-  return out;
-}
+/* ---- ولادة (من تزاوج مسجّل أو مباشرة) ---- */
 function birthForm(mid) {
-  const m = S.matings.find(x => x.id === mid), mother = animal(m.femaleId);
-  openSheet('ولادة ' + mother.tag, `<form data-form="birth" data-id="${mid}">
-    <div class="f"><label>تاريخ الولادة</label><input type="date" name="date" value="${today()}" min="${m.date}" max="${today()}" required></div>
-    <div class="f"><label>عدد المولودين الأحياء (0 إن لم يعش أحد)</label>
-      <select name="count">${opts([0, 1, 2, 3, 4, 5].map(n => [n, n]), 1)}</select></div>
-    <div id="lambRows"></div>
-    <button class="btn pri block">حفظ الولادة</button></form>`, b => {
-    const sel = $('[name=count]', b), rows = $('#lambRows', b);
-    const build = () => {
-      const old = [...rows.querySelectorAll('.lamb')].map(r => [r.querySelector('input').value, r.querySelector('select').value]);
-      const n = Number(sel.value), sug = suggestTags(mother.tag, n);
-      rows.innerHTML = Array.from({length: n}, (_, i) => `<div class="lamb"><input name="lt${i}" value="${esc(old[i] ? old[i][0] : sug[i])}" placeholder="الاسم / الرقم" required>
-        <select name="ls${i}">${opts([['F', '♀ أنثى'], ['M', '♂ ذكر']], old[i] ? old[i][1] : 'F')}</select></div>`).join('');
-    };
-    sel.addEventListener('change', build); build();
-  });
+  const m = mid ? S.matings.find(x => x.id === mid) : null, mother = m ? animal(m.femaleId) : null;
+  openSheet(m ? 'ولادة الرأس ' + mother.tag : 'تسجيل ولادة', `<form data-form="birth" data-id="${mid || ''}">
+    ${m ? '' : '<div class="f"><label>رقم الأنثى *</label><input type="number" name="fnum" inputmode="numeric" min="1" required></div>'}
+    <div class="f"><label>تاريخ الولادة</label><input type="date" name="date" value="${today()}" ${m ? `min="${m.date}"` : ''} max="${today()}" required></div>
+    <div class="row">
+      <div class="f sp"><label>مواليد ذكور</label><input type="number" name="males" min="0" max="6" inputmode="numeric" value="0"></div>
+      <div class="f sp"><label>مواليد إناث</label><input type="number" name="females" min="0" max="6" inputmode="numeric" value="0"></div>
+      <div class="f sp"><label>ميتة عند الولادة</label><input type="number" name="still" min="0" max="6" inputmode="numeric" value="0"></div></div>
+    <label class="row" style="color:var(--ink);font-size:15px"><input type="checkbox" name="addKids" checked style="width:22px;min-height:0;height:22px"><span>إضافة المواليد الأحياء إلى القطيع (بأرقام تلقائية)</span></label>
+    <div class="hint" style="margin-bottom:12px">يمكنك لاحقاً تعديل رقم كل مولود وإضافة صورته من «القطيع».</div>
+    <button class="btn pri block">حفظ الولادة</button></form>`);
 }
 forms.birth = (fd, f) => {
-  const m = S.matings.find(x => x.id === f.dataset.id), n = Number(fd.get('count')), date = fd.get('date') || today();
-  const fresh = [], seen = new Set();
-  for (let i = 0; i < n; i++) {
-    const tag = (fd.get('lt' + i) || '').trim();
-    if (!tag || seen.has(tag) || S.animals.some(x => x.tag === tag && x.status === 'alive')) { toast('الاسم / الرقم «' + (tag || 'فارغ') + '» مكرر أو ناقص'); return; }
-    seen.add(tag);
-    fresh.push({id: uid(), tag, sex: fd.get('ls' + i), birth: date, approx: false, motherId: m.femaleId, sireId: m.maleId || '', color: '', notes: '', status: 'alive', statusDate: '', statusNote: '', created: today()});
+  let m = f.dataset.id ? S.matings.find(x => x.id === f.dataset.id) : null;
+  const date = fd.get('date') || today(), males = Math.floor(Number(fd.get('males')) || 0), females = Math.floor(Number(fd.get('females')) || 0), still = Math.floor(Number(fd.get('still')) || 0);
+  if (males + females + still < 1) { toast('اكتب عدد المواليد'); return; }
+  let female;
+  if (m) female = animal(m.femaleId);
+  else {
+    const n = String(Number(digits(fd.get('fnum')).trim()));
+    female = alive().find(a => a.sex === 'F' && a.tag === n);
+    if (!female) { toast('لا توجد أنثى حيّة بالرقم ' + n); return; }
+    m = S.matings.find(x => x.status === 'pregnant' && x.femaleId === female.id);
+    if (!m) { m = {id: uid(), femaleId: female.id, maleId: '', date: '', expected: '', status: 'pregnant', kidIds: [], direct: true}; S.matings.push(m); }
   }
-  S.animals.push(...fresh);
-  Object.assign(m, {status: 'born', birthDate: date, lambsCount: n, lambIds: fresh.map(x => x.id)});
-  save(); closeSheet(); toast(n ? `تم تسجيل ${n} مولود` : 'تم تسجيل الولادة'); render();
+  const kids = [];
+  if (fd.get('addKids')) {
+    let n = nextNum();
+    for (let i = 0; i < males + females; i++) kids.push(newAnimal({tag: String(n++), sex: i < females ? 'F' : 'M', birth: date, origin: 'born', originDate: date}));
+    S.animals.push(...kids);
+  }
+  Object.assign(m, {status: 'born', birthDate: date, males, females, stillborn: still, kidIds: kids.map(k => k.id)});
+  save(); closeSheet();
+  toast(kids.length ? `سُجّلت الولادة وأُضيف ${kids.length} مولود بالأرقام ${ranges(kids.map(k => Number(k.tag)))}` : 'سُجّلت الولادة');
+  ui.tab = 'births'; render();
 };
+function matMenu(id) {
+  const m = S.matings.find(x => x.id === id);
+  openSheet('الرأس ' + aNum(m.femaleId), `<div class="col">
+    <button class="btn block" data-act="failMating" data-id="${id}">لم تحمل / أجهضت</button>
+    <button class="btn block danger" data-act="delMating" data-id="${id}">حذف تسجيل التزاوج</button></div>`);
+}
 
 /* ---- الصحة ---- */
 function healthForm(id, preset) {
   const r = id ? S.health.find(x => x.id === id) : null, v = r || preset || {type: 'vaccine', all: true, animalIds: []};
-  const A = alive().sort(byTag), chosen = new Set(v.animalIds || []);
-  openSheet(r ? 'تعديل سجل صحي' : 'سجل صحي جديد', `<form data-form="health" data-id="${id || ''}" data-from="${(preset && preset.fromId) || ''}">
+  const A = S.animals.filter(a => a.status === 'alive' || (v.animalIds || []).includes(a.id));
+  openSheet(r ? 'تعديل سجل' : 'سجل جديد', `<form data-form="health" data-id="${id || ''}" data-from="${(preset && preset.fromId) || ''}">
     <div class="f"><label>النوع</label><select name="type">${opts(Object.entries(HTYPES), v.type)}</select></div>
-    <div class="f"><label>اسم اللقاح / الدواء / المرض</label><input name="product" value="${esc(v.product || '')}" placeholder="مثال: لقاح الجدري، إيفرمكتين" autocomplete="off"></div>
+    <div class="f"><label>اسم اللقاح / المرض / الدواء</label><input name="product" value="${esc(v.product || '')}" placeholder="مثال: لقاح الجدري، إسهال" autocomplete="off"></div>
     <div class="f"><label>التاريخ</label><input type="date" name="date" value="${v.date || today()}" required></div>
     <div class="f"><label>يشمل</label><div class="seg">
       <label><input type="radio" name="target" value="all" ${v.all ? 'checked' : ''}><span>كل القطيع</span></label>
       <label><input type="radio" name="target" value="pick" ${v.all ? '' : 'checked'}><span>رؤوس محددة</span></label></div></div>
-    <div class="f" id="pickBox" hidden>
-      <div class="chips"><button type="button" class="chip" data-pick="all">الكل</button><button type="button" class="chip" data-pick="F">الإناث</button><button type="button" class="chip" data-pick="M">الذكور</button><button type="button" class="chip" data-pick="L">الصغار</button><button type="button" class="chip" data-pick="none">لا شيء</button></div>
-      <div class="pick">${A.map(a => `<label class="ck"><input type="checkbox" name="an" value="${a.id}" data-sex="${a.sex}" data-lamb="${isLamb(a) ? 1 : 0}" ${chosen.has(a.id) ? 'checked' : ''}><span>${esc(a.tag)} ${a.sex === 'F' ? '♀' : '♂'}</span></label>`).join('') || '<span class="sub">لا رؤوس حيّة</span>'}</div></div>
+    <div class="f" id="pickBox" hidden>${pickerHTML('hp', A)}</div>
     <div class="f"><label>موعد التذكير القادم (اختياري)</label><input type="date" name="nextDue" value="${v.nextDue || ''}">
       <div class="chips"><button type="button" class="chip" data-add="30">+ شهر</button><button type="button" class="chip" data-add="90">+ 3 أشهر</button><button type="button" class="chip" data-add="180">+ 6 أشهر</button><button type="button" class="chip" data-add="365">+ سنة</button><button type="button" class="chip" data-add="0">بدون</button></div></div>
-    ${r ? '' : '<div class="f"><label>التكلفة (أوقية) — تُسجَّل في الحساب (اختياري)</label><input type="number" name="cost" min="0" inputmode="decimal"></div>'}
     <div class="f"><label>ملاحظات</label><textarea name="notes">${esc(v.notes || '')}</textarea></div>
     <button class="btn pri block">حفظ</button>
     ${r ? `<button type="button" class="btn danger block" style="margin-top:8px" data-act="delHealth" data-id="${id}">حذف السجل</button>` : ''}</form>`, b => {
-    const radios = b.querySelectorAll('[name=target]'), box = $('#pickBox', b);
+    const form = $('form', b), box = $('#pickBox', b);
+    mountPicker(form, 'hp', A, v.animalIds || []);
     const upd = () => { box.hidden = b.querySelector('[name=target]:checked').value !== 'pick'; };
-    radios.forEach(x => x.addEventListener('change', upd)); upd();
-    $('form', b).addEventListener('click', e => {
-      const p = e.target.closest('[data-pick]');
-      if (p) b.querySelectorAll('[name=an]').forEach(c => {
-        const k = p.dataset.pick;
-        c.checked = k === 'all' || (k === 'F' && c.dataset.sex === 'F') || (k === 'M' && c.dataset.sex === 'M') || (k === 'L' && c.dataset.lamb === '1');
-      });
+    b.querySelectorAll('[name=target]').forEach(x => x.addEventListener('change', upd)); upd();
+    form.addEventListener('click', e => {
       const ad = e.target.closest('[data-add]');
       if (ad) { const n = Number(ad.dataset.add), base = $('[name=date]', b).value || today(); $('[name=nextDue]', b).value = n ? addDays(base, n) : ''; }
     });
   });
 }
 forms.health = (fd, f) => {
-  const id = f.dataset.id, all = fd.get('target') === 'all', ids = all ? [] : fd.getAll('an');
+  const id = f.dataset.id, all = fd.get('target') === 'all', ids = all ? [] : pickValue(f, 'hp');
   if (!all && !ids.length) { toast('اختر رأساً واحداً على الأقل'); return; }
   const data = {type: fd.get('type'), product: fd.get('product').trim(), date: fd.get('date') || today(), all, animalIds: ids, nextDue: fd.get('nextDue') || '', notes: fd.get('notes').trim()};
   if (id) {
     const r = S.health.find(x => x.id === id), changed = r.nextDue !== data.nextDue;
     Object.assign(r, data);
     if (changed) r.remindDone = false;
-  }
-  else {
-    const rec = Object.assign({id: uid(), remindDone: false}, data), cost = Number(fd.get('cost') || 0);
-    if (cost > 0) { const tid = uid(); rec.txId = tid; S.tx.push({id: tid, type: 'out', cat: 'دواء وبيطري', amount: cost, date: data.date, animalId: '', note: `${HTYPES[data.type]}${data.product ? ': ' + data.product : ''}`, healthId: rec.id}); }
-    S.health.push(rec);
+  } else {
+    S.health.push(Object.assign({id: uid(), remindDone: false}, data));
     if (f.dataset.from) { const o = S.health.find(x => x.id === f.dataset.from); if (o) o.remindDone = true; }
   }
   save(); closeSheet(); toast('تم الحفظ'); render();
 };
 
-/* ---- الحساب ---- */
-function txForm(id) {
-  const t = id ? S.tx.find(x => x.id === id) : null, v = t || {type: 'out', cat: CATS.out[0], date: today()};
-  const anim = S.animals.slice().sort(byTag).map(a => [a.id, a.tag]);
-  openSheet(t ? 'تعديل عملية' : 'عملية جديدة', `<form data-form="tx" data-id="${id || ''}">
-    <div class="f"><div class="seg">
-      <label><input type="radio" name="type" value="out" ${v.type === 'out' ? 'checked' : ''}><span>مصروف</span></label>
-      <label><input type="radio" name="type" value="in" ${v.type === 'in' ? 'checked' : ''}><span>دخل</span></label></div></div>
-    <div class="f"><label>النوع</label><select name="cat"></select></div>
-    <div class="f"><label>المبلغ (أوقية) *</label><input type="number" name="amount" min="0" step="any" inputmode="decimal" required value="${v.amount != null ? v.amount : ''}"></div>
-    <div class="f"><label>التاريخ</label><input type="date" name="date" value="${v.date}" required></div>
-    <div class="f"><label>مرتبط برأس (اختياري)</label><select name="animalId">${opts([['', 'بدون'], ...anim], v.animalId || '')}</select></div>
-    <div class="f"><label>ملاحظة</label><input name="note" value="${esc(v.note || '')}"></div>
-    <button class="btn pri block">حفظ</button>
-    ${t ? `<button type="button" class="btn danger block" style="margin-top:8px" data-act="delTx" data-id="${id}">حذف العملية</button>` : ''}</form>`, b => {
-    const cs = $('[name=cat]', b);
-    const fill = keep => {
-      const type = b.querySelector('[name=type]:checked').value, list = CATS[type].slice();
-      if (keep && !list.includes(keep)) list.push(keep);
-      cs.innerHTML = opts(list.map(c => [c, c]), keep && list.includes(keep) ? keep : list[0]);
-    };
-    fill(v.cat);
-    b.querySelectorAll('[name=type]').forEach(r => r.addEventListener('change', () => fill(null)));
-  });
-}
-forms.tx = (fd, f) => {
-  const id = f.dataset.id, amount = Number(fd.get('amount'));
-  if (!(amount > 0)) { toast('أدخل مبلغاً صحيحاً'); return; }
-  const data = {type: fd.get('type'), cat: fd.get('cat'), amount, date: fd.get('date') || today(), animalId: fd.get('animalId') || '', note: fd.get('note').trim()};
-  if (id) Object.assign(S.tx.find(x => x.id === id), data); else S.tx.push(Object.assign({id: uid()}, data));
-  ui.month = data.date.slice(0, 7);
-  save(); closeSheet(); toast('تم الحفظ'); render();
-};
-
-/* ---- الإعدادات والنسخ الاحتياطي ---- */
+/* ================= الإعدادات والنسخ الاحتياطي ================= */
 function settingsSheet() {
   const lb = S.settings.lastBackup;
   openSheet('الإعدادات', `<form data-form="settings">
-    <div class="f"><label>مدة الحمل بالأيام (الغنم نحو 150)</label><input type="number" name="gest" min="130" max="170" value="${S.settings.gest}"></div>
+    <div class="f"><label>مدة الحمل بالأيام (نحو 150)</label><input type="number" name="gest" min="130" max="170" value="${S.settings.gest}"></div>
     <div class="f"><label>التنبيه قبل الموعد بـ (أيام)</label><input type="number" name="remind" min="1" max="60" value="${S.settings.remind}"></div>
     <button class="btn pri block">حفظ الإعدادات</button></form>
-    <h2>النسخ الاحتياطي</h2>
-    <div class="card"><div class="sub">بياناتك محفوظة في هذا الهاتف فقط. خذ نسخة بانتظام وأرسلها لنفسك على واتساب.<br>آخر نسخة: <b style="color:var(--ink)">${lb ? fmtD(lb) : 'لا يوجد'}</b></div>
+    <h2>النسخ الاحتياطي (يشمل الصور)</h2>
+    <div class="card"><div class="sub">بياناتك وصورك محفوظة في هذا الهاتف فقط. خذ نسخة بانتظام وأرسلها لنفسك على واتساب.<br>آخر نسخة: <b style="color:var(--ink)">${lb ? fmtD(lb) : 'لا يوجد'}</b></div>
       <div class="col" style="margin-top:10px">
         <button class="btn pri block" data-act="shareData">📤 إرسال نسخة (واتساب...)</button>
         <button class="btn block" data-act="exportData">⬇️ تنزيل ملف النسخة</button>
@@ -688,83 +931,164 @@ forms.settings = fd => {
   S.settings.remind = Math.min(60, Math.max(1, Number(fd.get('remind')) || 14));
   save(); closeSheet(); toast('تم الحفظ'); render();
 };
-function backupFile() {
-  const name = `ghanami-${today()}.json`;
-  const blob = new Blob([JSON.stringify(S, null, 1)], {type: 'application/json'});
-  return {name, blob};
+async function backupFile() {
+  let photos = {};
+  try { photos = await PDB.all(); } catch (e) {}
+  const blob = new Blob([JSON.stringify({app: 'ghanami', version: 2, data: S, photos})], {type: 'application/json'});
+  return {name: `ghanami-${today()}.json`, blob};
 }
 function markBackup() { S.settings.lastBackup = today(); save(); render(); }
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function shareOrDownload(blob, name, title, then) {
+  try {
+    const file = new File([blob], name, {type: blob.type});
+    if (navigator.canShare && navigator.canShare({files: [file]})) {
+      navigator.share({files: [file], title}).then(then).catch(() => {});
+      return;
+    }
+  } catch (e) {}
+  download(blob, name); then();
+}
 
-/* ============ الإجراءات ============ */
+/* ================= ملف Excel (xlsx) بدون مكتبات ================= */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = -1; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }
+function makeZip(files, mime) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  files.forEach(f => {
+    const name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(12, 0x21, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true);
+    parts.push(new Uint8Array(lh.buffer), name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(14, 0x21, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true); ch.setUint32(42, off, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    off += 30 + name.length + data.length;
+  });
+  const cdSize = central.reduce((s, p) => s + p.length, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], {type: mime});
+}
+const XE = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const colName = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+const xlDate = s => { const [y, m, d] = s.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 86400000); };
+function sheetXML(sh, first) {
+  const all = [sh.header, ...sh.rows];
+  const rows = all.map((r, ri) => `<row r="${ri + 1}"${ri === 0 ? ' ht="24" customHeight="1"' : ''}>` + r.map((v, ci) => {
+    const ref = colName(ci) + (ri + 1);
+    if (ri === 0) return `<c r="${ref}" s="1" t="inlineStr"><is><t>${XE(v)}</t></is></c>`;
+    if (v == null || v === '') return `<c r="${ref}" s="2"/>`;
+    if (typeof v === 'number') return `<c r="${ref}" s="4"><v>${v}</v></c>`;
+    if (typeof v === 'object' && v.d) return `<c r="${ref}" s="3"><v>${xlDate(v.d)}</v></c>`;
+    return `<c r="${ref}" s="${ci === 0 && sh.boldFirst ? 5 : 2}" t="inlineStr"><is><t xml:space="preserve">${XE(v)}</t></is></c>`;
+  }).join('') + '</row>').join('');
+  const last = colName(sh.header.length - 1) + all.length;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"${first ? ' tabSelected="1"' : ''}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${sh.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData>${sh.filter && sh.rows.length ? `<autoFilter ref="A1:${last}"/>` : ''}</worksheet>`;
+}
+function buildXlsx(sheets) {
+  const bd = '<left style="thin"><color rgb="FFBBBBBB"/></left><right style="thin"><color rgb="FFBBBBBB"/></right><top style="thin"><color rgb="FFBBBBBB"/></top><bottom style="thin"><color rgb="FFBBBBBB"/></bottom><diagonal/>';
+  const al = '<alignment horizontal="center" vertical="center" wrapText="1"/>';
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF4A5D3A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${bd}</border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al}</xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1">${al}</xf><xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1">${al}</xf><xf numFmtId="3" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1">${al}</xf><xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">${al}</xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', M = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const files = [
+    {name: '[Content_Types].xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
+    {name: '_rels/.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${M}" xmlns:r="${R}"><bookViews><workbookView/></bookViews><sheets>${sheets.map((s, i) => `<sheet name="${XE(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`},
+    {name: 'xl/_rels/workbook.xml.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`},
+    {name: 'xl/styles.xml', data: styles},
+    ...sheets.map((s, i) => ({name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXML(s, i === 0)}))
+  ];
+  return makeZip(files, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+function reportSheets() {
+  const D = s => s ? {d: s} : '';
+  const fs = femaleStats(), act = new Map(activeMatings().map(m => [m.femaleId, m]));
+  const flockRows = S.animals.slice().sort((a, b) => (a.status === 'alive' ? 0 : 1) - (b.status === 'alive' ? 0 : 1) || byNum(a, b)).map(a => {
+    const s = fs.get(a.id), m = act.get(a.id);
+    return [Number(a.tag), sexT(a.sex), STATUS[a.status], D(a.birth), a.birth ? ageText(a) : '', ORIGIN[a.origin] || '', D(a.originDate),
+      m ? 'حامل' : '', m ? D(m.expected) : '', s ? s.times : 0, s ? s.males + s.females : 0, D(a.statusDate),
+      a.origin === 'bought' && a.buyPrice ? Number(a.buyPrice) : '', a.status === 'sold' && a.price ? Number(a.price) : '', a.notes || ''];
+  });
+  const matRows = S.matings.slice().sort((a, b) => (b.birthDate || b.date || '').localeCompare(a.birthDate || a.date || '')).map(m => [
+    Number(aNum(m.femaleId)) || aNum(m.femaleId), D(m.date), m.maleId ? Number(aNum(m.maleId)) : '', D(m.expected),
+    m.status === 'pregnant' ? 'حامل' : m.status === 'born' ? 'ولدت' : 'لم تحمل / أجهضت', D(m.birthDate),
+    m.status === 'born' ? (m.males || 0) : '', m.status === 'born' ? (m.females || 0) : '', m.status === 'born' ? (m.stillborn || 0) : '',
+    m.status === 'born' ? (m.males || 0) + (m.females || 0) + (m.stillborn || 0) : '']);
+  const perF = [...fs.entries()].map(([id, s]) => ({a: animal(id), s})).filter(x => x.a).sort((x, y) => byNum(x.a, y.a)).map(({a, s}) =>
+    [Number(a.tag), s.times, s.males, s.females, s.still, s.males + s.females + s.still]);
+  const movRows = events().sort((a, b) => b.date.localeCompare(a.date) || byNum(a.a, b.a)).map(e =>
+    [D(e.date), EVT[e.type], Number(e.a.tag), sexT(e.a.sex), e.amount || '', e.note]);
+  const hRows = S.health.slice().sort((a, b) => b.date.localeCompare(a.date)).map(h =>
+    [D(h.date), HTYPES[h.type], h.product || '', h.all ? 'كل القطيع' : ranges(numsOf(h.animalIds)), h.all ? '' : h.animalIds.length, D(h.nextDue), h.notes || '']);
+  return [
+    {name: 'ملخص', header: ['البند', 'القيمة'], rows: summaryRows(), widths: [38, 18], boldFirst: true},
+    {name: 'القطيع', header: ['الرقم', 'الجنس', 'الحالة', 'تاريخ الميلاد', 'العمر', 'المصدر', 'تاريخ الشراء/الولادة', 'حامل؟', 'الولادة المتوقعة', 'عدد الولادات', 'مجموع المواليد', 'تاريخ تغيّر الحالة', 'سعر الشراء', 'سعر البيع', 'ملاحظات'],
+      rows: flockRows, widths: [9, 9, 10, 14, 14, 14, 16, 9, 15, 11, 12, 15, 12, 12, 24], filter: true},
+    {name: 'التزاوج والولادات', header: ['رقم الأنثى', 'تاريخ التزاوج', 'رقم الفحل', 'الولادة المتوقعة', 'الحالة', 'تاريخ الولادة', 'ذكور', 'إناث', 'ميتة', 'المجموع'],
+      rows: matRows, widths: [11, 14, 11, 15, 16, 14, 8, 8, 8, 10], filter: true},
+    {name: 'المواليد لكل أنثى', header: ['رقم الأنثى', 'عدد الولادات', 'ذكور', 'إناث', 'ميتة', 'المجموع'], rows: perF, widths: [12, 13, 9, 9, 9, 10], filter: true},
+    {name: 'الحركة', header: ['التاريخ', 'النوع', 'رقم الرأس', 'الجنس', 'المبلغ (أوقية)', 'ملاحظة'], rows: movRows, widths: [14, 10, 11, 9, 15, 28], filter: true},
+    {name: 'الصحة', header: ['التاريخ', 'النوع', 'الاسم', 'الرؤوس', 'عدد الرؤوس', 'التذكير القادم', 'ملاحظات'], rows: hRows, widths: [14, 12, 22, 26, 12, 15, 28], filter: true}
+  ];
+}
+const xlsxName = () => `ghanami-report-${today()}.xlsx`;
+
+/* ================= الإجراءات ================= */
 const act = {
-  go(id) { ui.tab = id; if (id === 'count') { ui.count = null; ui.countMsg = null; } if (!sheetEl.hidden) closeSheet(); render(); window.scrollTo(0, 0); },
+  go(id) { ui.tab = id; if (!sheetEl.hidden) closeSheet(); render(); window.scrollTo(0, 0); },
   closeSheet() { closeSheet(); },
   yes() { const cb = pending; closeSheet(); if (cb) cb(); },
   settings() { settingsSheet(); },
   /* القطيع */
   addAnimal() { animalForm(); },
+  bulkAdd() { bulkForm('initial'); },
+  buyAdd() { bulkForm('bought'); },
   editAnimal(id) { animalForm(id); },
   viewAnimal(id) { animalDetail(id); },
   statusAnimal(id) { statusForm(id); },
-  delAnimal(id) { ask(`حذف «${aName(id)}» نهائياً من السجل؟ (إن كان مباعاً أو نافقاً فالأفضل تغيير حالته بدل الحذف)`, 'حذف', () => { removeAnimal(id); save(); toast('تم الحذف'); render(); }); },
+  delAnimal(id) { ask(`حذف الرأس ${aNum(id)} نهائياً من السجل؟ (إن كان مباعاً أو نافقاً فالأفضل تغيير حالته بدل الحذف)`, 'حذف', () => { removeAnimal(id); save(); toast('تم الحذف'); render(); }); },
   flockSex(id) { ui.sex = id; render(); },
+  phCam() { $('#phCamIn').click(); },
+  phGal() { $('#phGalIn').click(); },
+  phDel() { formPhoto = {remove: true}; $('#phPrev').innerHTML = '🐐'; $('#phDel').hidden = true; },
+  detCam() { $('#detCam').click(); },
+  detGal() { $('#detGal').click(); },
   /* الولادات */
   addMating() { matingForm(); },
   newMating(id) { closeSheet(); matingForm(id); },
+  addBirth() { birthForm(); },
   birth(id) { birthForm(id); },
+  matMenu(id) { matMenu(id); },
   failMating(id) {
     const m = S.matings.find(x => x.id === id);
-    ask(`تسجيل أن «${aName(m.femaleId)}» لم تحمل أو أجهضت؟`, 'نعم', () => { m.status = 'failed'; m.birthDate = today(); save(); render(); });
+    ask(`تسجيل أن الرأس ${aNum(m.femaleId)} لم تحمل أو أجهضت؟`, 'نعم', () => { m.status = 'failed'; m.birthDate = today(); save(); render(); });
   },
-  delMating(id) { ask('حذف هذا السجل؟ (الصغار المسجّلون لا يُحذفون)', 'حذف', () => { S.matings = S.matings.filter(x => x.id !== id); save(); render(); }); },
+  delMating(id) { ask('حذف هذا السجل؟ (المواليد المضافة إلى القطيع لا تُحذف)', 'حذف', () => { S.matings = S.matings.filter(x => x.id !== id); save(); render(); }); },
+  /* الحركة */
+  addMove() { moveForm('sell'); },
+  mvFilter(id) { ui.mv = id; render(); },
+  viewMove(id) { moveGroupSheet(id); },
   /* الصحة */
   addHealth() { healthForm(); },
   editHealth(id) { healthForm(id); },
   htype(id) { ui.htype = id; render(); },
-  delHealth(id) { ask('حذف هذا السجل الصحي؟', 'حذف', () => { S.health = S.health.filter(x => x.id !== id); S.tx = S.tx.filter(t => t.healthId !== id); save(); render(); }); },
+  delHealth(id) { ask('حذف هذا السجل؟', 'حذف', () => { S.health = S.health.filter(x => x.id !== id); save(); render(); }); },
   remDone(id) { const r = S.health.find(x => x.id === id); healthForm(null, {type: r.type, product: r.product, all: r.all, animalIds: r.animalIds, fromId: id}); },
   remSkip(id) { const r = S.health.find(x => x.id === id); r.remindDone = true; save(); render(); },
-  /* الحساب */
-  addTx() { txForm(); },
-  editTx(id) { txForm(id); },
-  delTx(id) { ask('حذف هذه العملية؟', 'حذف', () => { S.tx = S.tx.filter(x => x.id !== id); save(); render(); }); },
-  monthShift(id) {
-    let [y, m] = ui.month.split('-').map(Number); m -= Number(id);
-    if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; }
-    ui.month = `${y}-${pad(m)}`; render();
-  },
-  /* العدّ */
-  cntPlus() { ui.count = (Number(ui.count) || 0) + 1; $('#cnt').value = ui.count; },
-  cntMinus() { ui.count = Math.max(0, (Number(ui.count) || 0) - 1); $('#cnt').value = ui.count; },
-  cntSave() {
-    const actual = Math.max(0, Math.floor(Number($('#cnt').value) || 0)), exp = alive().length, d = actual - exp;
-    const t = new Date();
-    S.counts.push({id: uid(), date: today(), time: pad(t.getHours()) + ':' + pad(t.getMinutes()), actual, expected: exp, note: $('#cntNote').value.trim()});
-    ui.countMsg = d === 0 ? {lvl: '', e: '✅', t: 'العدد مطابق للسجل. بارك الله في القطيع.'}
-      : d < 0 ? {lvl: 'bad', e: '⚠️', t: `ينقص <b>${-d}</b> عن السجل. راجع القطيع، وسجّل المفقود أو النافق من «القطيع».`}
-      : {lvl: 'warn', e: 'ℹ️', t: `يزيد <b>${d}</b> عن السجل. ربما لم تسجّل مولوداً أو مشتراة جديدة.`};
-    save(); render();
-  },
-  delCount(id) { S.counts = S.counts.filter(c => c.id !== id); save(); render(); },
+  /* التقارير */
+  xlsx() { download(buildXlsx(reportSheets()), xlsxName()); toast('تم تنزيل التقرير'); },
+  xlsxShare() { shareOrDownload(buildXlsx(reportSheets()), xlsxName(), 'تقرير القطيع', () => toast('تم')); },
   /* النسخ الاحتياطي */
-  exportData() {
-    const {name, blob} = backupFile(), a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000); markBackup(); toast('تم تنزيل النسخة');
-  },
-  shareData() {
-    const {name, blob} = backupFile();
-    try {
-      const file = new File([blob], name, {type: 'application/json'});
-      if (navigator.canShare && navigator.canShare({files: [file]})) {
-        navigator.share({files: [file], title: 'نسخة غنمي الاحتياطية'}).then(markBackup).catch(() => {});
-        return;
-      }
-    } catch (e) {}
-    act.exportData();
-  },
+  async exportData() { const {name, blob} = await backupFile(); download(blob, name); markBackup(); toast('تم تنزيل النسخة'); },
+  async shareData() { const {name, blob} = await backupFile(); shareOrDownload(blob, name, 'نسخة غنمي الاحتياطية', markBackup); },
   importPick() { $('#impFile').click(); },
-  wipe() { ask('سيتم مسح كل بيانات القطيع من هذا الهاتف. هل أنت متأكد؟', 'نعم، امسح كل شيء', () => { S = DEF(); save(); toast('تم المسح'); render(); }); }
+  wipe() { ask('سيتم مسح كل بيانات القطيع وصوره من هذا الهاتف. هل أنت متأكد؟', 'نعم، امسح كل شيء', async () => { S = DEF(); save(); try { await PDB.clear(); } catch (e) {} toast('تم المسح'); render(); }); }
 };
 
 document.addEventListener('click', e => {
@@ -774,31 +1098,45 @@ document.addEventListener('click', e => {
 bodyEl.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, h = forms[f.dataset.form];
-  if (h) h(new FormData(f), f);
+  if (h) Promise.resolve(h(new FormData(f), f)).catch(() => toast('حدث خطأ، حاول مرة أخرى'));
 });
 document.addEventListener('input', e => {
   if (e.target.id === 'q') { ui.q = e.target.value; $('#flockList').innerHTML = flockList(); }
-  if (e.target.id === 'cnt') ui.count = e.target.value;
 });
-document.addEventListener('change', e => {
-  if (e.target.id === 'stSel') { ui.st = e.target.value; $('#flockList').innerHTML = flockList(); }
-  if (e.target.id === 'impFile' && e.target.files[0]) {
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'stSel') { ui.st = t.value; $('#flockList').innerHTML = flockList(); }
+  if ((t.id === 'phCamIn' || t.id === 'phGalIn') && t.files[0]) {
+    try {
+      formPhoto = await processPhoto(t.files[0]);
+      $('#phPrev').innerHTML = `<img src="${esc(formPhoto.thumb)}" alt="">`; $('#phDel').hidden = false;
+    } catch (err) { toast('تعذّرت قراءة الصورة'); }
+    t.value = '';
+  }
+  if ((t.id === 'detCam' || t.id === 'detGal') && t.files[0]) { const f = t.files[0]; t.value = ''; await savePhotoFor(ui.detId, f); }
+  if (t.id === 'impFile' && t.files[0]) {
     const rd = new FileReader();
     rd.onload = () => {
       try {
         const o = JSON.parse(rd.result);
-        if (!o || !Array.isArray(o.animals)) throw new Error('bad');
-        ask(`استرجاع ${o.animals.length} رأس من الملف؟ سيحلّ محلّ البيانات الحالية.`, 'استرجاع', () => { S = normalize(o); save(); toast('تم الاسترجاع'); render(); });
+        if (!o || !o.data || !Array.isArray(o.data.animals)) throw new Error('bad');
+        ask(`استرجاع ${o.data.animals.length} رأس من الملف؟ سيحلّ محلّ البيانات الحالية.`, 'استرجاع', async () => {
+          S = normalize(o.data); save();
+          try { await PDB.clear(); for (const [k, v] of Object.entries(o.photos || {})) await PDB.put(k, v); } catch (err) {}
+          toast('تم الاسترجاع'); render();
+        });
       } catch (err) { toast('الملف غير صالح'); }
     };
-    rd.readAsText(e.target.files[0]);
+    rd.readAsText(t.files[0]);
   }
 });
 
-/* ============ التشغيل ============ */
+/* ================= التشغيل ================= */
 render();
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && sheetEl.hidden) location.reload(); });
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 </script>
