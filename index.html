@@ -164,7 +164,7 @@ const digits = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨
 const STATUS = {alive: 'حي', sold: 'مباع', dead: 'نافق', slaughtered: 'مذبوح', lost: 'مفقود'};
 const HTYPES = {vaccine: 'تلقيح', disease: 'مرض', treat: 'علاج', parasite: 'طفيليات', other: 'أخرى'};
 const ORIGIN = {initial: 'عندي من قبل', born: 'مولود عندي', bought: 'مشترى'};
-const EVT = {buy: 'شراء', sell: 'بيع', dead: 'نفوق', slaughter: 'ذبح', lost: 'فقدان'};
+const EVT = {buy: 'شراء', sell: 'بيع', feed: 'علف', dead: 'نفوق', slaughter: 'ذبح', lost: 'فقدان'};
 const ST2EV = {sold: 'sell', dead: 'dead', slaughtered: 'slaughter', lost: 'lost'};
 const EV2ST = {sell: 'sold', dead: 'dead', slaughter: 'slaughtered', lost: 'lost'};
 
@@ -193,7 +193,7 @@ function parseNums(s) {
 const clip = (s, n) => s.length > n ? s.slice(0, n) + '…' : s;
 
 /* ================= البيانات ================= */
-const DEF = () => ({animals: [], matings: [], health: [], settings: {gest: 150, remind: 14, lastBackup: null}});
+const DEF = () => ({animals: [], matings: [], health: [], expenses: [], settings: {gest: 150, remind: 14, lastBackup: null}});
 let S = load();
 function load() {
   try { const raw = localStorage.getItem(KEY); if (raw) return normalize(JSON.parse(raw)); } catch (e) {}
@@ -201,7 +201,7 @@ function load() {
 }
 function normalize(o) {
   const d = DEF();
-  ['animals', 'matings', 'health'].forEach(k => { d[k] = Array.isArray(o && o[k]) ? o[k] : []; });
+  ['animals', 'matings', 'health', 'expenses'].forEach(k => { d[k] = Array.isArray(o && o[k]) ? o[k] : []; });
   d.settings = Object.assign(d.settings, (o && o.settings) || {});
   return d;
 }
@@ -330,7 +330,7 @@ const sumAmt = l => l.reduce((s, e) => s + Number(e.amount || 0), 0);
 
 /* ================= الواجهة العامة ================= */
 const ui = {tab: 'home', q: '', sex: 'all', st: 'alive', mv: 'all', htype: 'all', detId: null};
-const TITLES = {home: 'غنمي', flock: 'القطيع', births: 'التزاوج والولادات', moves: 'الحركة: شراء وبيع ونفوق', health: 'التلقيحات والأمراض', reports: 'التقارير'};
+const TITLES = {home: 'غنمي', flock: 'القطيع', births: 'التزاوج والولادات', moves: 'الحركة والمصاريف', health: 'التلقيحات والأمراض', reports: 'التقارير'};
 function render() {
   $('#title').textContent = TITLES[ui.tab];
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.id === ui.tab));
@@ -414,6 +414,7 @@ function home() {
     alerts.push({lvl: 'warn', e: '💾', t: 'خذ نسخة احتياطية من بياناتك وصورك', tab: 'settings', d: 99});
   alerts.sort((a, b) => a.d - b.d);
   const evm = events().filter(e => e.date.startsWith(ym)), c = t => evm.filter(e => e.type === t).length;
+  const feedM = S.expenses.filter(x => x.date.startsWith(ym)).reduce((t, x) => t + Number(x.amount || 0), 0);
   let h = '';
   if (!S.animals.length) {
     h += `<div class="card empty"><div class="big">🐐</div><p>أهلاً بك في «غنمي».<br>ابدأ بإدخال عدد الرؤوس التي عندك، ثم أضف لكل رأس رقمه وصورته.</p><button class="btn pri" data-act="bulkAdd">+ إضافة عدد الرؤوس</button></div>`;
@@ -428,7 +429,7 @@ function home() {
   </div>`;
   if (S.animals.length) {
     h += `<div class="card" data-act="go" data-id="moves" style="cursor:pointer"><b style="font-size:14px">حركة ${MN[new Date().getMonth()]}</b>
-      <div class="chips"><span class="b gray">شراء ${c('buy')}</span><span class="b gray">بيع ${c('sell')}</span><span class="b gray">نفوق ${c('dead')}</span><span class="b gray">ذبح ${c('slaughter')}</span><span class="b gray">فقدان ${c('lost')}</span></div></div>`;
+      <div class="chips"><span class="b gray">شراء ${c('buy')}</span><span class="b gray">بيع ${c('sell')}</span><span class="b gray">نفوق ${c('dead')}</span><span class="b gray">ذبح ${c('slaughter')}</span><span class="b gray">فقدان ${c('lost')}</span>${feedM ? `<span class="b gray">علف ${fmtN(feedM)}</span>` : ''}</div></div>`;
   }
   if (alerts.length) {
     h += '<h2>تنبيهات</h2>';
@@ -510,29 +511,37 @@ function births() {
   return h;
 }
 
-/* ---- الحركة: شراء وبيع ونفوق ---- */
+/* ---- الحركة: شراء وبيع ونفوق ومصاريف العلف ---- */
+const feedTotal = () => S.expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
 function moves() {
   const ev = events(), cnt = t => ev.filter(e => e.type === t).length, amt = t => sumAmt(ev.filter(e => e.type === t));
-  const net = amt('sell') - amt('buy');
+  const feed = feedTotal(), net = amt('sell') - amt('buy') - feed;
   const tile = (n, l, s) => `<div class="stat"><b>${n}</b><span>${l}</span>${s ? `<small>${s}</small>` : ''}</div>`;
-  const groups = groupEvents(ev.filter(e => ui.mv === 'all' || e.type === ui.mv));
-  let h = `<div class="actions"><button class="btn pri" data-act="buyAdd">+ شراء</button><button class="btn" data-act="addMove">+ بيع / نفوق / ذبح</button></div>
+  const items = [];
+  if (ui.mv !== 'feed') groupEvents(ev.filter(e => ui.mv === 'all' || e.type === ui.mv)).forEach(g => {
+    const tot = sumAmt(g.items);
+    items.push({date: g.date, html: `<div class="card item" data-act="viewMove" data-id="${esc(g.key)}"><div class="sp">
+      <div><span class="b ${g.type === 'buy' ? '' : g.type === 'sell' ? 'warn' : 'bad'}">${EVT[g.type]}</span> <b>${g.items.length} رأس</b> <span class="sub">${fmtD(g.date)}</span></div>
+      <div class="sub">الأرقام: ${esc(clip(ranges(g.items.map(e => Number(e.a.tag))), 60))}</div></div>
+      ${tot ? `<b class="amt">${fmtN(tot)}</b>` : ''}<span class="sub">‹</span></div>`});
+  });
+  if (ui.mv === 'all' || ui.mv === 'feed') S.expenses.forEach(x => {
+    items.push({date: x.date, html: `<div class="card item" data-act="editFeed" data-id="${x.id}"><div class="sp">
+      <div><span class="b gray">علف</span> <span class="sub">${fmtD(x.date)}</span></div>${x.note ? `<div class="sub">${esc(clip(x.note, 50))}</div>` : ''}</div>
+      <b class="amt">${fmtN(x.amount)}</b><span class="sub">‹</span></div>`});
+  });
+  items.sort((a, b) => b.date.localeCompare(a.date));
+  let h = `<div class="actions"><button class="btn pri" data-act="buyAdd">+ شراء</button><button class="btn" data-act="addMove">+ بيع / نفوق</button><button class="btn" data-act="addFeed">+ علف</button></div>
   <div class="stats">
     ${tile(cnt('buy'), 'شراء', fmtN(amt('buy')) + ' أوقية')}
     ${tile(cnt('sell'), 'بيع', fmtN(amt('sell')) + ' أوقية')}
-    <div class="stat"><b class="amt ${net >= 0 ? 'in' : 'out'}" style="font-size:20px">${net < 0 ? '−' : ''}${fmtN(Math.abs(net))}</b><span>صافي (بيع − شراء)</span></div>
+    ${tile(S.expenses.length, 'علف', fmtN(feed) + ' أوقية')}
+    <div class="stat" style="grid-column:1/-1"><b class="amt ${net >= 0 ? 'in' : 'out'}" style="font-size:22px">${net < 0 ? '−' : ''}${fmtN(Math.abs(net))}</b><span>الصافي: بيع − شراء − علف (أوقية)</span></div>
     ${tile(cnt('dead'), 'نفوق')}${tile(cnt('slaughter'), 'ذبح')}${tile(cnt('lost'), 'فقدان')}
   </div>
   <div class="chips">${[['all', 'الكل'], ...Object.entries(EVT)].map(([k, l]) => `<button class="chip${ui.mv === k ? ' on' : ''}" data-act="mvFilter" data-id="${k}">${l}</button>`).join('')}</div>`;
-  if (!groups.length) h += '<div class="card empty" style="padding:16px">لا توجد حركات مسجّلة</div>';
-  groups.forEach(g => {
-    const tot = sumAmt(g.items);
-    h += `<div class="card item" data-act="viewMove" data-id="${esc(g.key)}"><div class="sp">
-      <div><span class="b ${g.type === 'buy' ? '' : g.type === 'sell' ? 'warn' : 'bad'}">${EVT[g.type]}</span> <b>${g.items.length} رأس</b> <span class="sub">${fmtD(g.date)}</span></div>
-      <div class="sub">الأرقام: ${esc(clip(ranges(g.items.map(e => Number(e.a.tag))), 60))}</div></div>
-      ${tot ? `<b class="amt">${fmtN(tot)}</b>` : ''}<span class="sub">‹</span></div>`;
-  });
-  return h;
+  if (!items.length) h += '<div class="card empty" style="padding:16px">لا توجد حركات مسجّلة</div>';
+  return h + items.map(i => i.html).join('');
 }
 
 /* ---- الصحة ---- */
@@ -579,7 +588,8 @@ function summaryRows() {
     ['مواليد ميتة عند الولادة', born.reduce((x, m) => x + (m.stillborn || 0), 0)],
     ['عدد رؤوس المشتريات', c('buy')], ['قيمة المشتريات (أوقية)', s('buy')],
     ['عدد رؤوس المبيعات', c('sell')], ['قيمة المبيعات (أوقية)', s('sell')],
-    ['الصافي: مبيعات − مشتريات (أوقية)', s('sell') - s('buy')],
+    ['مصاريف العلف (أوقية)', feedTotal()],
+    ['الصافي: مبيعات − مشتريات − علف (أوقية)', s('sell') - s('buy') - feedTotal()],
     ['النافقة', c('dead')], ['المذبوحة', c('slaughter')], ['المفقودة', c('lost')]
   ];
 }
@@ -791,6 +801,25 @@ function moveGroupSheet(key) {
     ${e.amount ? `<b class="amt">${fmtN(e.amount)}</b>` : ''}<span class="sub">‹</span></div>`).join('')}</div>
     <div class="sub">اضغط على رأس لتعديل حالته أو إلغاء الحركة.</div>`);
 }
+
+/* ---- مصروف علف ---- */
+function feedForm(id) {
+  const x = id ? S.expenses.find(e => e.id === id) : null, v = x || {date: today()};
+  openSheet(x ? 'تعديل مصروف علف' : 'مصروف علف', `<form data-form="feed" data-id="${id || ''}">
+    <div class="f"><label>التاريخ</label><input type="date" name="date" value="${v.date}" max="${today()}" required></div>
+    <div class="f"><label>المبلغ (أوقية) *</label><input type="number" name="amount" min="0" step="any" inputmode="decimal" required value="${v.amount != null ? v.amount : ''}"></div>
+    <div class="f"><label>ملاحظة (نوع العلف، الكمية...)</label><input name="note" value="${esc(v.note || '')}" placeholder="مثال: 5 أكياس"></div>
+    <button class="btn pri block">حفظ</button>
+    ${x ? `<button type="button" class="btn danger block" style="margin-top:8px" data-act="delFeed" data-id="${id}">حذف المصروف</button>` : ''}</form>`);
+}
+forms.feed = (fd, f) => {
+  const amount = Number(fd.get('amount'));
+  if (!(amount > 0)) { toast('اكتب مبلغاً صحيحاً'); return; }
+  const data = {date: fd.get('date') || today(), amount, note: fd.get('note').trim()};
+  if (f.dataset.id) Object.assign(S.expenses.find(e => e.id === f.dataset.id), data);
+  else S.expenses.push(Object.assign({id: uid(), cat: 'feed'}, data));
+  save(); closeSheet(); toast('تم الحفظ'); ui.tab = 'moves'; render();
+};
 
 /* ---- تزاوج جماعي ---- */
 function matingForm(preFemale) {
@@ -1022,8 +1051,10 @@ function reportSheets() {
     m.status === 'born' ? (m.males || 0) + (m.females || 0) + (m.stillborn || 0) : '']);
   const perF = [...fs.entries()].map(([id, s]) => ({a: animal(id), s})).filter(x => x.a).sort((x, y) => byNum(x.a, y.a)).map(({a, s}) =>
     [Number(a.tag), s.times, s.males, s.females, s.still, s.males + s.females + s.still]);
-  const movRows = events().sort((a, b) => b.date.localeCompare(a.date) || byNum(a.a, b.a)).map(e =>
-    [D(e.date), EVT[e.type], Number(e.a.tag), sexT(e.a.sex), e.amount || '', e.note]);
+  const movRows = [
+    ...events().map(e => ({d: e.date, n: Number(e.a.tag), r: [D(e.date), EVT[e.type], Number(e.a.tag), sexT(e.a.sex), e.amount || '', e.note]})),
+    ...S.expenses.map(x => ({d: x.date, n: 0, r: [D(x.date), 'علف', '', '', Number(x.amount), x.note || '']}))
+  ].sort((a, b) => b.d.localeCompare(a.d) || a.n - b.n).map(x => x.r);
   const hRows = S.health.slice().sort((a, b) => b.date.localeCompare(a.date)).map(h =>
     [D(h.date), HTYPES[h.type], h.product || '', h.all ? 'كل القطيع' : ranges(numsOf(h.animalIds)), h.all ? '' : h.animalIds.length, D(h.nextDue), h.notes || '']);
   return [
@@ -1073,6 +1104,9 @@ const act = {
   /* الحركة */
   addMove() { moveForm('sell'); },
   mvFilter(id) { ui.mv = id; render(); },
+  addFeed() { feedForm(); },
+  editFeed(id) { feedForm(id); },
+  delFeed(id) { ask('حذف هذا المصروف؟', 'حذف', () => { S.expenses = S.expenses.filter(x => x.id !== id); save(); render(); }); },
   viewMove(id) { moveGroupSheet(id); },
   /* الصحة */
   addHealth() { healthForm(); },

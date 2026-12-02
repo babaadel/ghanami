@@ -1,6 +1,6 @@
 // خدمة العمل دون إنترنت: تعرض النسخة المحفوظة فوراً وتحدّثها في الخلفية.
 // عند تعديل index.html غيّر رقم النسخة أدناه ليصل التحديث للهاتف.
-const CACHE = 'ghanami-v2';
+const CACHE = 'ghanami-v3';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
