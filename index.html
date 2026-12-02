@@ -141,6 +141,7 @@ body.selmode .item .btn{display:none}
 <header class="top">
   <div class="hbtns">
     <button class="ico lang" id="langBtn" data-act="toggleLang" aria-label="Langue / اللغة">FR</button>
+    <button class="ico" id="cloudBtn" data-act="settings" style="display:none"></button>
     <button class="ico" id="setBtn" data-act="settings" aria-label="الإعدادات والنسخ الاحتياطي">⚙️</button>
   </div>
 </header>
@@ -210,7 +211,7 @@ const LOSS = new Set(['dead', 'slaughter', 'lost']);
 
 /* ================= البيانات =================
    لا أرقام ولا صور للرؤوس: القطيع يُحسب من سجل أحداث (عدد ابتدائي، مواليد، شراء، بيع، نفوق...) */
-const DEF = () => ({events: [], expenses: [], health: [], settings: {remind: 14, lastBackup: null}});
+const DEF = () => ({events: [], expenses: [], health: [], settings: {remind: 14, lastBackup: null}, rev: 0});
 let S = load();
 function load() {
   try { const raw = localStorage.getItem(KEY); if (raw) return normalize(JSON.parse(raw)); } catch (e) {}
@@ -224,6 +225,7 @@ function normalize(o) {
   const d = DEF();
   ['events', 'expenses', 'health'].forEach(k => { d[k] = Array.isArray(o && o[k]) ? o[k] : []; });
   d.settings = Object.assign(d.settings, (o && o.settings) || {});
+  d.rev = Number(o && o.rev) || 0;   // وقت آخر تعديل (للمزامنة مع السحابة)
   return d;
 }
 /* تحويل بيانات النسخة القديمة (رؤوس مرقّمة) إلى سجل أحداث بنفس الأعداد */
@@ -249,10 +251,12 @@ function fromV2(o) {
   if (o && o.settings && o.settings.remind) G.settings.remind = o.settings.remind;
   return G;
 }
-function save() {
+function persist() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
   catch (e) { toast(t('تعذّر الحفظ! خذ نسخة احتياطية الآن', 'Échec de l’enregistrement ! Faites une sauvegarde maintenant')); }
 }
+function save() { S.rev = Math.max(Date.now(), (S.rev || 0) + 1); persist(); cloudSoon(); }
+const hasData = () => !!(S.events.length || S.expenses.length || S.health.length);
 
 /* ===== حساب القطيع ===== */
 const stockOf = evs => evs.reduce((s, e) => { const g = SIGN[e.type] || 0; s.f += g * (e.f || 0); s.m += g * (e.m || 0); return s; }, {f: 0, m: 0});
@@ -305,7 +309,7 @@ function openSheet(title, html, mount) {
   bodyEl.scrollTop = 0; document.body.style.overflow = 'hidden';
   if (mount) mount(bodyEl);
 }
-function closeSheet() { sheetEl.hidden = true; bodyEl.innerHTML = ''; document.body.style.overflow = ''; pending = null; }
+function closeSheet() { sheetEl.hidden = true; bodyEl.innerHTML = ''; document.body.style.overflow = ''; pending = null; if (clDefer) { clDefer = false; cloudSoon(); } }
 function ask(msg, yesLabel, cb) {
   pending = cb;
   openSheet(t('تأكيد', 'Confirmation'), `<p>${esc(msg)}</p><div class="row"><button class="btn danger sp" data-act="yes">${esc(yesLabel || t('نعم', 'Oui'))}</button><button class="btn sp" data-act="closeSheet">${t('إلغاء', 'Annuler')}</button></div>`);
@@ -353,7 +357,9 @@ function home() {
     const d = diffDays(h.nextDue, today());
     if (d <= R) alerts.push({lvl: d < 0 ? 'bad' : 'warn', e: '💉', t: `${HTYPES[h.type]}${h.product ? ' (' + esc(h.product) + ')' : ''} — ${rel(d)}`, tab: 'health', d});
   });
-  if (S.events.length && (!S.settings.lastBackup || diffDays(today(), S.settings.lastBackup) > 14))
+  if (cloudOn() && !cloudIn()) alerts.push({lvl: 'warn', e: '☁️', t: t('اربط حسابك لتُحفظ بياناتك على الإنترنت', 'Connectez votre compte pour sauvegarder vos données en ligne'), tab: 'settings', d: 98});
+  if (cloudIn() && clState === 'err') alerts.push({lvl: 'bad', e: '⚠️', t: esc(clErr), tab: 'settings', d: -99});
+  if (!cloudIn() && S.events.length && (!S.settings.lastBackup || diffDays(today(), S.settings.lastBackup) > 14))
     alerts.push({lvl: 'warn', e: '💾', t: t('خذ نسخة احتياطية من بياناتك', 'Faites une sauvegarde de vos données'), tab: 'settings', d: 99});
   alerts.sort((a, b) => a.d - b.d);
   const buyM = sumBy(S.events.filter(e => e.type === 'buy' && e.date.startsWith(ym))), sellM = sumBy(S.events.filter(e => e.type === 'sell' && e.date.startsWith(ym)));
@@ -594,6 +600,7 @@ function settingsSheet() {
   openSheet(t('الإعدادات', 'Réglages'), `<div class="f"><label>${t('اللغة', 'Langue')}</label><div class="chips" style="margin:0">
       <button type="button" class="chip${LANG === 'ar' ? ' on' : ''}" data-act="setLang" data-id="ar">العربية</button>
       <button type="button" class="chip${LANG === 'fr' ? ' on' : ''}" data-act="setLang" data-id="fr">Français</button></div></div>
+    ${cloudCard()}
     <form data-form="settings">
     <div class="f"><label>${t('التنبيه قبل الموعد بـ (أيام)', 'Alerter avant l’échéance de (jours)')}</label><input type="number" name="remind" min="1" max="60" value="${S.settings.remind}"></div>
     <button class="btn pri block">${t('حفظ الإعدادات', 'Enregistrer les réglages')}</button></form>
@@ -601,13 +608,14 @@ function settingsSheet() {
     <div class="col"><button class="btn block" data-act="xlsx">${t('📥 تنزيل تقرير Excel', '📥 Télécharger le rapport Excel')}</button>
       <button class="btn block" data-act="xlsxShare">${t('📤 إرسال التقرير (واتساب...)', '📤 Envoyer le rapport (WhatsApp...)')}</button></div>
     <h2>${t('النسخ الاحتياطي', 'Sauvegarde')}</h2>
-    <div class="card"><div class="sub">${t('بياناتك محفوظة في هذا الهاتف فقط. خذ نسخة بانتظام وأرسلها لنفسك على واتساب.', 'Vos données sont enregistrées uniquement sur ce téléphone. Faites une sauvegarde régulièrement et envoyez-la-vous sur WhatsApp.')}<br>${t('آخر نسخة: ', 'Dernière sauvegarde : ')}<b style="color:var(--ink)">${lb ? fmtD(lb) : t('لا يوجد', 'Aucune')}</b></div>
+    <div class="card"><div class="sub">${cloudIn() ? t('نسخة إضافية تحفظها بنفسك (بياناتك محفوظة أيضاً في السحابة).', 'Copie supplémentaire à garder vous-même (vos données sont aussi dans le cloud).') : t('بياناتك محفوظة في هذا الهاتف فقط. خذ نسخة بانتظام وأرسلها لنفسك على واتساب.', 'Vos données sont enregistrées uniquement sur ce téléphone. Faites une sauvegarde régulièrement et envoyez-la-vous sur WhatsApp.')}<br>${t('آخر نسخة: ', 'Dernière sauvegarde : ')}<b style="color:var(--ink)">${lb ? fmtD(lb) : t('لا يوجد', 'Aucune')}</b></div>
       <div class="col" style="margin-top:10px">
         <button class="btn pri block" data-act="shareData">${t('📤 إرسال نسخة (واتساب...)', '📤 Envoyer une copie (WhatsApp...)')}</button>
         <button class="btn block" data-act="exportData">${t('⬇️ تنزيل ملف النسخة', '⬇️ Télécharger le fichier de sauvegarde')}</button>
         <button class="btn block" data-act="importPick">${t('⬆️ استرجاع من ملف', '⬆️ Restaurer depuis un fichier')}</button>
         <input type="file" id="impFile" accept=".json,application/json" hidden></div></div>
     <button class="btn danger block" style="margin-top:14px" data-act="wipe">${t('مسح كل البيانات', 'Effacer toutes les données')}</button>`);
+  cloudUI();
 }
 forms.settings = fd => {
   S.settings.remind = Math.min(60, Math.max(1, Number(fd.get('remind')) || 14));
@@ -707,6 +715,166 @@ function reportSheets() {
 }
 const xlsxName = () => `ghanami-report-${today()}.xlsx`;
 
+/* ================= السحابة: Firebase (حساب بالبريد + Firestore عبر REST، بلا مكتبات) =================
+   تُحفظ نسخة كاملة من البيانات في وثيقة واحدة users/{uid}. تبقى نسخة محلية تعمل بلا إنترنت وتُزامَن عند توفّر الاتصال.
+   ضع قيمتي apiKey و projectId من إعدادات مشروعك في Firebase داخل FB. */
+const FB = {apiKey: '', projectId: ''};
+const FB_URL = {auth: 'https://identitytoolkit.googleapis.com', token: 'https://securetoken.googleapis.com', fs: 'https://firestore.googleapis.com'};
+const CLK = 'ghanami_cloud';
+let CL = {};   // {email, uid, rt, tok, exp, pushed, last}
+try { CL = JSON.parse(localStorage.getItem(CLK)) || {}; } catch (e) {}
+const clSave = () => { try { localStorage.setItem(CLK, JSON.stringify(CL)); } catch (e) {} };
+const cloudOn = () => !!(FB.apiKey && FB.projectId);
+const cloudIn = () => !!(CL.uid && CL.rt);
+let clState = (CL.uid && (S.rev || 0) > (CL.pushed || 0)) ? 'pending' : 'ok';   // ok | busy | pending | off | err | conflict
+let clErr = '', clBusy = false, clTimer = null, clDefer = false, clConf = null;
+
+class CErr extends Error { constructor(code, msg, st) { super(msg || code); this.code = code; this.st = st || 0; } }
+async function jf(url, opt) {
+  let r;
+  try { r = await fetch(url, opt); } catch (e) { throw new CErr('NET'); }
+  let j = null; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) {
+    const er = (j && j.error) || {}, m = String(er.message || er.status || ''), mm = m.match(/^[A-Z][A-Z_]+(?=[\s:]|$)/);
+    throw new CErr(mm ? mm[0] : (er.status || 'HTTP' + r.status), m, r.status);
+  }
+  return j || {};
+}
+function cloudMsg(e) {
+  const c = e.code || '', m = e.message || '';
+  if (c === 'NET') return t('لا يوجد اتصال بالإنترنت', 'Pas de connexion internet');
+  if (/INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD/.test(c)) return t('البريد أو كلمة السر غير صحيحة', 'E-mail ou mot de passe incorrect');
+  if (c === 'EMAIL_EXISTS') return t('هذا البريد مسجّل من قبل، اضغط «دخول»', 'Cet e-mail existe déjà, appuyez sur « Se connecter »');
+  if (c === 'WEAK_PASSWORD') return t('كلمة السر قصيرة (6 أحرف على الأقل)', 'Mot de passe trop court (6 caractères minimum)');
+  if (/INVALID_EMAIL|MISSING_EMAIL/.test(c)) return t('البريد الإلكتروني غير صحيح', 'E-mail non valide');
+  if (/OPERATION_NOT_ALLOWED|ADMIN_ONLY_OPERATION/.test(c)) return t('فعّل «البريد وكلمة السر» في Authentication داخل Firebase', 'Activez « E-mail/Mot de passe » dans Authentication (Firebase)');
+  if (c === 'TOO_MANY_ATTEMPTS_TRY_LATER') return t('محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة', 'Trop de tentatives, réessayez plus tard');
+  if (/API key/i.test(m) || c === 'API_KEY_INVALID') return t('مفتاح Firebase (apiKey) غير صحيح', 'Clé Firebase (apiKey) non valide');
+  if (/does not exist/i.test(m)) return t('أنشئ قاعدة Firestore داخل مشروعك في Firebase', 'Créez la base Firestore dans votre projet Firebase');
+  if (e.st === 403 || c === 'PERMISSION_DENIED') return t('قواعد Firestore أو إعدادها تمنع الحفظ، راجع القواعد', 'Les règles Firestore bloquent l’enregistrement, vérifiez-les');
+  if (c === 'BADDATA') return t('بيانات السحابة غير صالحة', 'Données du cloud non valides');
+  return t('تعذّرت المزامنة', 'Échec de la synchronisation') + ' (' + (c || '?') + ')';
+}
+const pad2 = n => String(n).padStart(2, '0');
+function clWhen() {
+  if (!CL.last) return t('لم تتم بعد', 'pas encore');
+  const d = new Date(CL.last), iso = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  return iso === today() ? hm : fmtD(iso) + ' ' + hm;
+}
+function clText() {
+  switch (clState) {
+    case 'ok': return t('متصل · آخر مزامنة: ', 'Connecté · dernière synchro : ') + clWhen();
+    case 'busy': return t('جارٍ المزامنة…', 'Synchronisation…');
+    case 'off': return t('لا إنترنت · تُرفع التغييرات عند عودة الاتصال', 'Hors ligne · les changements seront envoyés au retour de la connexion');
+    case 'conflict': return t('اختلاف بين الهاتف والسحابة: اختر النسخة', 'Différence téléphone / cloud : choisissez la version');
+    case 'err': return clErr;
+    default: return t('بانتظار المزامنة', 'En attente de synchronisation');
+  }
+}
+function cloudUI() {
+  const b = $('#cloudBtn'); if (!b) return;
+  const on = cloudOn() && cloudIn();
+  b.style.display = on ? '' : 'none';
+  b.textContent = clState === 'ok' ? '☁️' : (clState === 'err' || clState === 'off' || clState === 'conflict') ? '⚠️' : '⏳';
+  b.setAttribute('aria-label', t('حالة المزامنة: ', 'Synchronisation : ') + clText());
+  const s = $('#clStatus'); if (s) s.textContent = b.textContent + ' ' + clText();
+}
+function cloudCard() {
+  if (!cloudOn()) return '';
+  const head = `<h2>☁️ ${t('قاعدة البيانات (Firebase)', 'Base de données (Firebase)')}</h2>`;
+  if (!cloudIn()) return head + `<div class="card"><div class="sub">${t('سجّل الدخول لتُحفظ بياناتك على الإنترنت وتبقى إذا ضاع الهاتف. أول مرة؟ اضغط «إنشاء حساب».', 'Connectez-vous pour sauvegarder vos données en ligne et les garder si le téléphone est perdu. Première fois ? Appuyez sur « Créer un compte ».')}</div>
+      <div class="f"><label>${t('البريد الإلكتروني', 'E-mail')}</label><input type="email" id="clEmail" dir="ltr" autocomplete="username" inputmode="email"></div>
+      <div class="f"><label>${t('كلمة السر', 'Mot de passe')}</label><input type="password" id="clPass" dir="ltr" autocomplete="current-password"></div>
+      <div class="col"><button class="btn pri block" data-act="cloudLogin">${t('دخول', 'Se connecter')}</button>
+      <button class="btn block" data-act="cloudSignup">${t('إنشاء حساب جديد', 'Créer un compte')}</button></div></div>`;
+  return head + `<div class="card"><div class="sub" dir="ltr" style="text-align:start">${esc(CL.email || '')}</div>
+      <div id="clStatus" style="margin:6px 0 10px;font-weight:600"></div>
+      <div class="col"><button class="btn pri block" data-act="cloudNow">${t('🔄 مزامنة الآن', '🔄 Synchroniser maintenant')}</button>
+      <button class="btn block" data-act="cloudOut">${t('تسجيل الخروج', 'Se déconnecter')}</button></div></div>`;
+}
+async function cloudAuth(kind) {
+  const email = ($('#clEmail').value || '').trim(), pw = $('#clPass').value || '';
+  if (!email || !pw) { toast(t('اكتب البريد وكلمة السر', 'Saisissez l’e-mail et le mot de passe')); return; }
+  try {
+    const j = await jf(`${FB_URL.auth}/v1/accounts:${kind}?key=${encodeURIComponent(FB.apiKey)}`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email, password: pw, returnSecureToken: true})});
+    CL = {email, uid: j.localId, rt: j.refreshToken, tok: j.idToken, exp: Date.now() + (Number(j.expiresIn) || 3600) * 1000 - 60000, pushed: 0, last: ''};
+    clSave(); clState = 'pending'; clErr = '';
+    if (!S.rev && hasData()) { S.rev = Date.now(); persist(); }   // بيانات قديمة بلا وقت تعديل
+    settingsSheet(); cloudUI(); render();   // يختفي تنبيه «اربط حسابك»
+    await cloudSync(true);
+  } catch (e) { toast(cloudMsg(e)); }
+}
+async function cloudToken() {
+  if (CL.tok && Date.now() < CL.exp) return CL.tok;
+  const j = await jf(`${FB_URL.token}/v1/token?key=${encodeURIComponent(FB.apiKey)}`, {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(CL.rt)});
+  CL.tok = j.id_token; CL.rt = j.refresh_token || CL.rt; CL.exp = Date.now() + (Number(j.expires_in) || 3600) * 1000 - 60000; clSave();
+  return CL.tok;
+}
+const docUrl = () => `${FB_URL.fs}/v1/projects/${encodeURIComponent(FB.projectId)}/databases/(default)/documents/users/${encodeURIComponent(CL.uid)}`;
+async function authed(fn) {   // إن رفض الخادم الرمز (انحراف ساعة مثلاً) نجدّده ونعيد المحاولة مرة واحدة
+  try { return await fn(await cloudToken()); }
+  catch (e) { if (e.st !== 401) throw e; CL.exp = 0; return await fn(await cloudToken()); }
+}
+async function fsGet() {
+  try {
+    const j = await authed(tk => jf(docUrl(), {headers: {Authorization: 'Bearer ' + tk}})), f = j.fields || {};
+    return {rev: Number(f.rev && f.rev.integerValue) || 0, json: (f.json && f.json.stringValue) || ''};
+  } catch (e) { if (e.st === 404 && !/does not exist/i.test(e.message)) return null; throw e; }   // لا وثيقة بعد
+}
+function fsPut() {
+  return authed(async tk => {
+    const rev = S.rev || Date.now();   // تُقرأ لحظة الإرسال نفسها
+    const body = JSON.stringify({fields: {json: {stringValue: JSON.stringify(S)}, rev: {integerValue: String(rev)}}});
+    await jf(docUrl(), {method: 'PATCH', headers: {Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json'}, body});
+    return rev;
+  });
+}
+function clOk(rev) { CL.pushed = rev; CL.last = new Date().toISOString(); clSave(); clState = 'ok'; clErr = ''; }
+function cloudPull(R) {
+  let g; try { g = normalize(JSON.parse(R.json)); } catch (e) { throw new CErr('BADDATA'); }
+  g.rev = R.rev; S = g; persist(); render();
+}
+function cloudSoon() {
+  if (!cloudOn() || !cloudIn()) return;
+  clState = 'pending'; cloudUI();
+  clearTimeout(clTimer); clTimer = setTimeout(() => cloudSync(), 1500);
+}
+async function cloudSync(manual) {
+  if (!cloudOn() || !cloudIn() || clBusy) return;
+  if (!navigator.onLine) { clState = 'off'; cloudUI(); return; }
+  clBusy = true; clState = 'busy'; clErr = ''; cloudUI();
+  try {
+    if (!S.rev && hasData()) { S.rev = Date.now(); persist(); }
+    const R = await fsGet();
+    const L = S.rev || 0, has = hasData();   // تُقرأ بعد الطلب مباشرة حتى لا تضيع تعديلات حدثت أثناءه
+    if (!R || !R.json) {
+      clOk(has ? await fsPut() : L);
+    } else if (R.rev === (CL.pushed || 0)) {   // السحابة كما تركناها: نرفع تعديلاتنا إن وُجدت
+      clOk(L > R.rev ? await fsPut() : R.rev);
+    } else if (!(L > (CL.pushed || 0) && has)) {   // تغيّرت السحابة ولا تعديلات عندنا: نأخذ ما فيها
+      if (!manual && (!sheetEl.hidden || ui.sel)) { clDefer = true; clState = 'pending'; }   // لا نغيّر الشاشة أثناء الإدخال
+      else { cloudPull(R); clOk(R.rev); }
+    } else {   // تغيّر الطرفان: يختار المستخدم
+      if (!manual && (!sheetEl.hidden || ui.sel)) { clDefer = true; clState = 'pending'; }
+      else { clState = 'conflict'; clAsk(R); }
+    }
+  } catch (e) {
+    if (/TOKEN_EXPIRED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN|USER_DISABLED|INVALID_GRANT_TYPE/.test(e.code)) {
+      CL = {}; clSave(); clState = 'ok'; toast(t('انتهت الجلسة، سجّل الدخول من جديد', 'Session expirée, reconnectez-vous'));
+    } else { clState = e.code === 'NET' ? 'off' : 'err'; clErr = cloudMsg(e); }
+  } finally { clBusy = false; cloudUI(); }
+  if (clState === 'ok' && S.rev > (CL.pushed || 0)) cloudSoon();
+}
+function clAsk(R) {
+  clConf = R;
+  let rn = '?'; try { const st = stockOf(JSON.parse(R.json).events || []); rn = st.f + st.m; } catch (e) {}
+  const st = stockOf(S.events);
+  openSheet(t('اختلاف بين الهاتف والسحابة', 'Différence entre le téléphone et le cloud'),
+    `<p>${t('تغيّرت البيانات في السحابة وفي هذا الهاتف معاً. أي نسخة تريد الاحتفاظ بها؟', 'Les données ont changé à la fois dans le cloud et sur ce téléphone. Quelle version voulez-vous garder ?')}</p>
+     <div class="col"><button class="btn pri block" data-act="clUseCloud">☁️ ${t('نسخة السحابة', 'Version du cloud')} (${hd(rn)})</button>
+     <button class="btn block" data-act="clUsePhone">📱 ${t('نسخة هذا الهاتف', 'Version de ce téléphone')} (${hd(st.f + st.m)})</button></div>`);
+}
+
 /* ================= الإجراءات ================= */
 const SELOK = new Set(['flockFilter', 'costFilter', 'htype']);   // أزرار مسموحة أثناء التحديد
 function setLang(l) {
@@ -719,7 +887,7 @@ function setLang(l) {
   if (fromSheet) settingsSheet();
 }
 function toggleSel(k) { if (sel.has(k)) sel.delete(k); else sel.add(k); selSync(); }
-function exitSel() { ui.sel = false; sel.clear(); }
+function exitSel() { ui.sel = false; sel.clear(); if (clDefer) { clDefer = false; cloudSoon(); } }
 /* حذف العناصر المحدّدة (المفاتيح: e: حدث، x: مصروف، h: سجل صحي) */
 function deleteSelected() {
   const keys = [...sel];
@@ -778,8 +946,19 @@ const act = {
   exportData() { const {name, blob} = backupFile(); download(blob, name); markBackup(); toast(t('تم تنزيل النسخة', 'Sauvegarde téléchargée')); },
   shareData() { const {name, blob} = backupFile(); shareOrDownload(blob, name, t('نسخة غنمي الاحتياطية', 'Sauvegarde Ghanami'), markBackup); },
   importPick() { $('#impFile').click(); },
+  /* السحابة */
+  cloudLogin() { cloudAuth('signInWithPassword'); },
+  cloudSignup() { cloudAuth('signUp'); },
+  async cloudNow() { await cloudSync(true); if (clState !== 'conflict') toast(clState === 'ok' ? t('تمت المزامنة', 'Synchronisé') : (clState === 'off' ? clText() : clErr)); },
+  cloudOut() {
+    ask(t('سيتوقف حفظ البيانات في السحابة من هذا الهاتف. تبقى بياناتك في الهاتف وفي السحابة. متابعة؟', 'La sauvegarde dans le cloud s’arrêtera sur ce téléphone. Vos données restent sur le téléphone et dans le cloud. Continuer ?'), t('تسجيل الخروج', 'Se déconnecter'),
+      () => { CL = {}; clSave(); clState = 'ok'; cloudUI(); render(); settingsSheet(); toast(t('تم تسجيل الخروج', 'Déconnecté')); });
+  },
+  clUseCloud() { if (!clConf) return closeSheet(); cloudPull(clConf); clOk(clConf.rev); clConf = null; closeSheet(); cloudUI(); toast(t('تم استخدام بيانات السحابة', 'Données du cloud utilisées')); },
+  clUsePhone() { if (!clConf) return closeSheet(); CL.pushed = clConf.rev; S.rev = Math.max(S.rev || 0, clConf.rev) + 1; persist(); clSave(); clConf = null; closeSheet(); cloudSync(true); },
   wipe() {
-    ask(t('سيتم مسح كل بيانات القطيع من هذا الهاتف. هل أنت متأكد؟', 'Toutes les données du troupeau seront effacées de ce téléphone. Êtes-vous sûr ?'), t('نعم، امسح كل شيء', 'Oui, tout effacer'),
+    ask(cloudIn() ? t('سيتم مسح كل بيانات القطيع من هذا الهاتف ومن السحابة أيضاً. هل أنت متأكد؟', 'Toutes les données du troupeau seront effacées de ce téléphone ET du cloud. Êtes-vous sûr ?')
+                  : t('سيتم مسح كل بيانات القطيع من هذا الهاتف. هل أنت متأكد؟', 'Toutes les données du troupeau seront effacées de ce téléphone. Êtes-vous sûr ?'), t('نعم، امسح كل شيء', 'Oui, tout effacer'),
       () => { S = DEF(); save(); toast(t('تم المسح', 'Données effacées')); render(); });
   }
 };
@@ -822,6 +1001,10 @@ document.addEventListener('change', e => {
 /* ================= التشغيل ================= */
 buildChrome();
 render();
+window.addEventListener('online', () => cloudSync());
+window.addEventListener('offline', () => { if (cloudIn()) { clState = 'off'; cloudUI(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) cloudSync(); });
+cloudSync();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   const had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && sheetEl.hidden) location.reload(); });

@@ -13,6 +13,25 @@ Application web simple, utilisable hors ligne, pour suivre son troupeau, **en ar
 6. تحديد وحذف متعدد
 
 - بلا أرقام للرؤوس وبلا صور: كل شيء بالعدد (ذكور/إناث).
-- البيانات محفوظة في هاتف المستخدم فقط، فخذ نسخة احتياطية بانتظام من زر ⚙️.
+- البيانات تُحفظ في الهاتف (تعمل بلا إنترنت)، وعند ربط حساب Firebase تُزامَن تلقائياً مع قاعدة بيانات سحابية (Firestore). وتبقى النسخة الاحتياطية من زر ⚙️ متاحة.
 - بيانات النسخة السابقة (بالأرقام والصور) تُنقل تلقائياً مرة واحدة كعدد، ويمكن أيضاً استعادة نسخها الاحتياطية.
-- للتحديث: عدّل `index.html` ثم غيّر رقم النسخة في `sw.js` (`ghanami-v6 ← ghanami-v7).
+- للتحديث: عدّل `index.html` ثم غيّر رقم النسخة في `sw.js` (`ghanami-v7` ← `ghanami-v8`).
+
+## ربط قاعدة البيانات السحابية (Firebase)
+1. أنشئ مشروعاً في console.firebase.google.com.
+2. Authentication ← Sign-in method ← فعّل **Email/Password**.
+3. Firestore Database ← Create database، ثم تبويب Rules والصق:
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
+4. Project settings ← Your apps ← Web: انسخ `apiKey` و`projectId` وضعهما في الثابت `FB` داخل `index.html`.
+5. في التطبيق: ⚙️ ← «قاعدة البيانات» ← إنشاء حساب.
+
+البيانات كلها في وثيقة واحدة `users/{uid}`؛ عند تعارض بين الهاتف والسحابة يختار المستخدم النسخة.
