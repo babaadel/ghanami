@@ -368,6 +368,11 @@ function home() {
   const due = healthDue().filter(x => x.d <= S.settings.remind), late = due.some(x => x.d < 0);
   const alerts = [], z = zakatState();
   if (z.on && (z.late || z.soon)) alerts.push({lvl: z.late ? 'bad' : 'warn', act: 'tile', id: 'zakat', t: t('الزكاة', 'Zakat') + ': ' + zakatTxt(z.k) + ' · ' + (z.late ? t('حان وقت الإخراج', 'échéance arrivée') : rel(z.days)), d: z.late ? -100 : -50});
+  const sh = shepState();
+  if (sh.on) {
+    if (sh.bal > 0) alerts.push({lvl: 'warn', act: 'shepInfo', t: t('أجرة الراعي: المتبقي له ', 'Salaire du berger : reste ') + fmtN(sh.bal) + ' ' + cur(), d: -40});
+    else if (sh.anniv || sh.days <= 3) alerts.push({lvl: 'warn', act: 'shepInfo', t: t('الراعي: تمام الشهر ', 'Berger : fin du mois ') + (sh.anniv ? t('اليوم', 'aujourd’hui') : rel(sh.days)), d: -30});
+  }
   if (cloudOn() && !cloudIn()) alerts.push({lvl: 'warn', t: t('اربط حسابك لتُحفظ بياناتك على الإنترنت', 'Connectez votre compte pour sauvegarder vos données en ligne'), d: 98});
   if (cloudIn() && clState === 'err') alerts.push({lvl: 'bad', t: esc(clErr), d: -99});
   if (!cloudIn() && S.events.length && (!S.settings.lastBackup || diffDays(today(), S.settings.lastBackup) > 14))
@@ -518,6 +523,39 @@ function flock() {
 
 /* ---- التكاليف: علف وأجرة الراعي وتكاليف أخرى (الشراء والبيع في خانة القطيع) ---- */
 const inPer = d => ui.per === 'all' || d.startsWith(ui.per === 'month' ? today().slice(0, 7) : today().slice(0, 4));
+const addMonths = (s, n) => {   // نفس اليوم من الشهر (ويُقصّ لآخر يوم إن لم يوجد)
+  const [y, m, d] = s.split('-').map(Number), q = m - 1 + n, yy = y + Math.floor(q / 12), mm = ((q % 12) + 12) % 12;
+  return yy + '-' + pad(mm + 1) + '-' + pad(Math.min(d, new Date(yy, mm + 1, 0).getDate()));
+};
+const monthT = n => LANG === 'fr' ? `${n} mois` : ar(n, ['شهر واحد', 'شهران', 'أشهر', 'شهراً']);
+function shepState() {
+  const start = S.settings.shepStart || '';
+  if (!start || start > today()) return {on: false};
+  let n = 0; while (addMonths(start, n + 1) <= today()) n++;
+  const from = addMonths(start, n), next = addMonths(start, n + 1), days = diffDays(next, today());
+  const wage = Number(S.settings.shepWage || 0), paid = sumBy(S.expenses.filter(x => x.cat === 'wage' && x.date >= start)), due = n * wage;
+  return {on: true, start, n, from, next, days, wage, paid, due, bal: wage ? due - paid : 0, anniv: n > 0 && from === today()};
+}
+function shepCard() {
+  const sh = shepState();
+  return `<div class="card zk" data-act="shepInfo"><div class="sp"><b>${t('الراعي', 'Le berger')}</b>
+    <div class="sub">${sh.on ? t('بدأ العمل ', 'Début : ') + fmtD(sh.start) + ' · ' + (sh.n ? t('أتمّ ', 'déjà ') + monthT(sh.n) : t('لم يُتمّ شهراً بعد', 'moins d’un mois')) : t('أضف تاريخ بدء عمله ليُحسب له الشهر', 'Ajoutez sa date de début pour compter ses mois')}</div></div>
+    ${sh.on ? `<span class="sub">${t('الشهر القادم ', 'Prochain mois ')}${rel(sh.days)}</span>` : ''}<span class="sub">${chev()}</span></div>`;
+}
+function shepSheet() {
+  const sh = shepState();
+  const info = sh.on ? `<div class="card" style="cursor:default"><div class="sub">${t('الشهر الحالي', 'Mois en cours')}: ${fmtD(sh.from)} ← ${fmtD(sh.next)}</div>
+      <div style="margin-top:4px">${t('الأشهر المكتملة', 'Mois complets')}: <b>${sh.n ? monthT(sh.n) : '0'}</b> · ${t('تمام الشهر القادم', 'Prochain mois')}: <b>${rel(sh.days)}</b></div>
+      ${sh.wage ? `<div style="margin-top:8px"><div class="sub">${t('المستحق عن الأشهر المكتملة', 'Dû pour les mois complets')}: <b class="num">${fmtN(sh.due)}</b> ${cur()}</div>
+        <div class="sub">${t('المدفوع', 'Payé')}: <b class="num">${fmtN(sh.paid)}</b> ${cur()}</div>
+        <div style="margin-top:4px">${sh.bal > 0 ? t('المتبقي له', 'Reste à payer') : t('مدفوع زيادة', 'Payé en avance')}: <b class="num">${fmtN(Math.abs(sh.bal))}</b> ${cur()}</div></div>` : ''}</div>` : '';
+  openSheet(t('الراعي', 'Le berger'), `${info}<form data-form="shep">
+    <div class="f"><label>${t('تاريخ أول يوم عمل', 'Date du premier jour de travail')}</label><input type="date" name="start" value="${esc(S.settings.shepStart || '')}" max="${today()}"></div>
+    <div class="f"><label>${t('الأجرة الشهرية (اختياري)', 'Salaire mensuel (facultatif)')}</label><input type="number" name="wage" inputmode="numeric" min="0" value="${S.settings.shepWage || ''}" placeholder="${cur()}"></div>
+    <button class="btn pri block">${SAVE()}</button></form>
+    <p class="sub">${t('يُحسب له الشهر من يوم بدء العمل إلى نفس اليوم من الشهر التالي، وهكذا كل شهر.', 'Chaque mois est compté du jour de début au même jour du mois suivant.')}</p>
+    ${sh.on ? `<button class="btn block" data-act="shepPay">${t('+ تسجيل دفعة أجرة', '+ Enregistrer un paiement')}</button>` : ''}`);
+}
 function costs() {
   const exs = S.expenses.filter(x => inPer(x.date));
   const feed = exs.filter(x => x.cat === 'feed'), wage = exs.filter(x => x.cat === 'wage'), other = exs.filter(x => x.cat === 'other');
@@ -530,6 +568,7 @@ function costs() {
   const n = l => t(`${l.length} دفعة`, `${l.length} paiement${l.length > 1 ? 's' : ''}`);
   let h = `<div class="actions wrap"><button class="btn pri" data-act="addFeed">${t('+ علف', '+ Aliment')}</button><button class="btn" data-act="addWage">${t('+ أجرة الراعي', '+ Salaire du berger')}</button>
     <button class="btn" data-act="addOther">${t('+ تكاليف أخرى', '+ Autres coûts')}</button></div>
+  ${shepCard()}
   <select id="perSel" style="margin-bottom:10px">${opts([['all', t('كل الفترات', 'Toute la période')], ['month', t('هذا الشهر', 'Ce mois')], ['year', t('هذه السنة', 'Cette année')]], ui.per)}</select>
   <div class="stats" style="grid-template-columns:repeat(2,1fr)">
     ${tileHTML(fmtN(sumBy(feed)), EXC.feed, n(feed), 'amt')}${tileHTML(fmtN(sumBy(wage)), EXC.wage, n(wage), 'amt')}
@@ -725,6 +764,11 @@ function settingsSheet() {
 forms.zakat = (fd) => {
   const v = fd.get('hawl') || '';
   S.settings.hawl = v && v <= today() ? v : '';
+  save(); closeSheet(); toast(t('تم الحفظ', 'Enregistré')); render();
+};
+forms.shep = (fd) => {
+  const v = fd.get('start') || '', w = Number(fd.get('wage') || 0);
+  S.settings.shepStart = v && v <= today() ? v : ''; S.settings.shepWage = w > 0 ? w : 0;
   save(); closeSheet(); toast(t('تم الحفظ', 'Enregistré')); render();
 };
 forms.settings = fd => {
@@ -1038,6 +1082,8 @@ const act = {
   addWage() { expForm('wage'); },
   addOther() { expForm('other'); },
   zakatInfo() { zakatSheet(); },
+  shepInfo() { shepSheet(); },
+  shepPay() { closeSheet(); setTimeout(() => expForm('wage'), 50); },
   zakatPaid() { ask(t('سيبدأ حول جديد من اليوم. متابعة؟', 'Une nouvelle année commence aujourd’hui. Continuer ?'), t('تم إخراج الزكاة', 'Zakat versée'), () => { S.settings.hawl = today(); S.settings.zakatPaid = today(); save(); render(); toast(t('بدأ حول جديد', 'Nouvelle année commencée')); }); },
   editExp(id) { expForm(null, id); },
   delExp(id) { ask(t('حذف هذا المصروف؟', 'Supprimer cette dépense ?'), DELL(), () => { S.expenses = S.expenses.filter(x => x.id !== id); save(); render(); }); },
