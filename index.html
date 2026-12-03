@@ -73,7 +73,6 @@ nav button.on{color:var(--pri);font-weight:700}
 .al{display:flex;align-items:center;gap:10px;border-inline-start:5px solid var(--line);cursor:pointer}
 .al.warn{border-inline-start-color:var(--warn)}
 .al.bad{border-inline-start-color:var(--bad)}
-.al .e{font-size:22px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:6px 12px;border-radius:99px;cursor:pointer}
 .chip.on{background:var(--pri);color:var(--on-pri);border-color:var(--pri)}
@@ -127,11 +126,24 @@ body.selmode .item .btn{display:none}
 .ck.on{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
 .card.picked{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
 /* ===== الصفحة الرئيسية المبسّطة ===== */
-.big-total{text-align:center;padding:18px 10px;cursor:pointer}
-.big-total b{display:block;font-size:60px;line-height:1.1;color:var(--pri);font-variant-numeric:tabular-nums}
-.big-total span{color:var(--muted);font-size:15px}
-.qa{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
-.qa .btn{min-height:52px;padding:10px 8px}
+.tiles{display:grid;gap:10px;margin-bottom:10px}
+.tiles.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tiles.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{appearance:none;aspect-ratio:1/1;width:100%;min-width:0;background:var(--card);color:var(--ink);font:inherit;border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;padding:6px;cursor:pointer}
+.tile:active{transform:scale(.97)}
+.tile b{font-size:46px;line-height:1.1;color:var(--pri);font-variant-numeric:tabular-nums}
+.tile span{font-size:15px;color:var(--muted)}
+.tile small{font-size:11px;color:var(--muted);line-height:1.2}
+.tiles.c3 .tile b{font-size:23px}
+.tiles.c3 .tile b.long{font-size:17px}
+.tiles.c3 .tile span{font-size:13px}
+.tile b.out{color:var(--bad)}
+.tile.warn{border-color:var(--warn)}.tile.bad{border-color:var(--bad)}
+.tb{width:100%;border-collapse:collapse;margin:6px 0 4px}
+.tb th{font-size:13px;color:var(--muted);font-weight:600}
+.tb td,.tb th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center}
+.tb td:first-child,.tb th:first-child{text-align:start}
+.tb tfoot td{font-weight:700;border-bottom:0}
 .actions.wrap{flex-wrap:wrap}
 .actions.wrap .btn{flex:1 1 40%;font-size:14px}
 .stat b.amt{font-size:19px}
@@ -339,55 +351,100 @@ function selSync() {
 
 /* ================= الصفحات ================= */
 const views = {home, flock, costs, health};
-const QA = () => `<div class="qa">
-  <button class="btn pri" data-act="addBirth">${t('🍼 مولود جديد', '🍼 Nouvelle naissance')}</button>
-  <button class="btn" data-act="addBuy">${t('🛒 شراء رؤوس', '🛒 Achat de têtes')}</button>
-  <button class="btn" data-act="addSell">${t('💰 بيع رؤوس', '💰 Vente de têtes')}</button>
-  <button class="btn" data-act="addLoss">${t('📉 نفوق / ذبح', '📉 Mortalité / abattage')}</button>
-  <button class="btn" data-act="addFeed">${t('🌾 علف', '🌾 Aliment')}</button>
-  <button class="btn" data-act="addWage">${t('👤 أجرة الراعي', '👤 Salaire du berger')}</button></div>`;
 const tileHTML = (n, l, s, cls) => `<div class="stat"><b class="${cls || ''}">${n}</b><span>${l}</span>${s ? `<small>${s}</small>` : ''}</div>`;
 
-/* ---- الرئيسية: العدد والإناث والذكور والمواليد ---- */
+/* ---- الرئيسية: عرض فقط، مربعات يضغط عليها فتعطي التفاصيل ---- */
+const tile = (id, big, label, sub, cls, bcls) => `<button class="tile${cls ? ' ' + cls : ''}" data-act="tile" data-id="${id}"><b${bcls ? ` class="${bcls}"` : ''}>${big}</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</button>`;
+const amtTile = (id, n, label, extra) => { const f = (n < 0 ? '−' : '') + fmtN(Math.abs(n)); return tile(id, f, label, cur(), '', ((f.length > 7 ? 'long ' : '') + (extra || '')).trim()); };
+const healthDue = () => S.health.filter(r => r.nextDue && !r.remindDone).map(r => ({r, d: diffDays(r.nextDue, today())})).sort((a, b) => a.d - b.d);
 function home() {
-  const st = stockOf(S.events), total = st.f + st.m, ym = today().slice(0, 7);
-  const bAll = heads(S.events.filter(e => e.type === 'birth'));
-  const R = S.settings.remind, alerts = [];
-  S.health.filter(h => h.nextDue && !h.remindDone).forEach(h => {
-    const d = diffDays(h.nextDue, today());
-    if (d <= R) alerts.push({lvl: d < 0 ? 'bad' : 'warn', e: '💉', t: `${HTYPES[h.type]}${h.product ? ' (' + esc(h.product) + ')' : ''} — ${rel(d)}`, tab: 'health', d});
-  });
-  if (cloudOn() && !cloudIn()) alerts.push({lvl: 'warn', e: '☁️', t: t('اربط حسابك لتُحفظ بياناتك على الإنترنت', 'Connectez votre compte pour sauvegarder vos données en ligne'), tab: 'settings', d: 98});
-  if (cloudIn() && clState === 'err') alerts.push({lvl: 'bad', e: '⚠️', t: esc(clErr), tab: 'settings', d: -99});
+  const st = stockOf(S.events), total = st.f + st.m, bAll = heads(S.events.filter(e => e.type === 'birth'));
+  const buy = sumBy(S.events.filter(e => e.type === 'buy')), sell = sumBy(S.events.filter(e => e.type === 'sell'));
+  const feed = sumBy(S.expenses.filter(x => x.cat === 'feed')), wage = sumBy(S.expenses.filter(x => x.cat === 'wage')), net = sell - buy - feed - wage;
+  const due = healthDue().filter(x => x.d <= S.settings.remind), late = due.some(x => x.d < 0);
+  const alerts = [];
+  if (cloudOn() && !cloudIn()) alerts.push({lvl: 'warn', t: t('اربط حسابك لتُحفظ بياناتك على الإنترنت', 'Connectez votre compte pour sauvegarder vos données en ligne'), d: 98});
+  if (cloudIn() && clState === 'err') alerts.push({lvl: 'bad', t: esc(clErr), d: -99});
   if (!cloudIn() && S.events.length && (!S.settings.lastBackup || diffDays(today(), S.settings.lastBackup) > 14))
-    alerts.push({lvl: 'warn', e: '💾', t: t('خذ نسخة احتياطية من بياناتك', 'Faites une sauvegarde de vos données'), tab: 'settings', d: 99});
+    alerts.push({lvl: 'warn', t: t('خذ نسخة احتياطية من بياناتك', 'Faites une sauvegarde de vos données'), d: 99});
   alerts.sort((a, b) => a.d - b.d);
-  const buyM = sumBy(S.events.filter(e => e.type === 'buy' && e.date.startsWith(ym))), sellM = sumBy(S.events.filter(e => e.type === 'sell' && e.date.startsWith(ym)));
-  const feedM = sumBy(S.expenses.filter(x => x.cat === 'feed' && x.date.startsWith(ym))), wageM = sumBy(S.expenses.filter(x => x.cat === 'wage' && x.date.startsWith(ym)));
   let h = '';
   if (!S.events.length) {
-    h += `<div class="card empty"><div class="big">🐐</div><p>${t('أهلاً بك. ابدأ بإدخال عدد ما عندك الآن من إناث وذكور.', 'Bienvenue. Commencez par saisir combien de femelles et de mâles vous avez maintenant.')}</p>
+    h += `<div class="card empty"><p>${t('أهلاً بك. ابدأ بإدخال عدد ما عندك الآن من إناث وذكور.', 'Bienvenue. Commencez par saisir combien de femelles et de mâles vous avez maintenant.')}</p>
       <button class="btn pri" data-act="addInit">${t('+ العدد الحالي للقطيع', '+ Effectif actuel du troupeau')}</button></div>`;
   }
-  h += `<div class="card big-total" data-act="go" data-id="flock"><b>${total}</b><span>${t('عدد الرؤوس', 'Nombre de têtes')}</span></div>
-  <div class="stats">
-    ${tileHTML('♀ ' + st.f, t('إناث', 'Femelles'))}
-    ${tileHTML('♂ ' + st.m, t('ذكور', 'Mâles'))}
-    ${tileHTML('🍼 ' + bAll, t('مواليد', 'Naissances'))}
-  </div>` + QA();
-  if (buyM || sellM || feedM || wageM) {
-    const net = sellM - buyM - feedM - wageM;
-    h += `<div class="card" data-act="go" data-id="costs" style="cursor:pointer"><b style="font-size:14px">${t('تكاليف هذا الشهر', 'Coûts du mois')}</b>
-      <div class="chips">${buyM ? `<span class="b gray">${EV.buy} ${fmtN(buyM)}</span>` : ''}${sellM ? `<span class="b gray">${EV.sell} ${fmtN(sellM)}</span>` : ''}${feedM ? `<span class="b gray">${EXC.feed} ${fmtN(feedM)}</span>` : ''}${wageM ? `<span class="b gray">${EXC.wage} ${fmtN(wageM)}</span>` : ''}</div>
-      <div class="sub">${t('الصافي: ', 'Net : ')}<b class="amt ${net >= 0 ? 'in' : 'out'}">${net < 0 ? '−' : ''}${fmtN(Math.abs(net))}</b> ${cur()}</div></div>`;
-  }
+  h += `<div class="tiles c2">${tile('total', total, t('عدد الرؤوس', 'Têtes'))}${tile('births', bAll, t('المواليد', 'Naissances'))}
+    ${tile('f', st.f, t('إناث', 'Femelles'))}${tile('m', st.m, t('ذكور', 'Mâles'))}</div>
+  <h2>${t('التكاليف والصحة', 'Coûts et santé')}</h2>
+  <div class="tiles c3">${amtTile('buy', buy, EV.buy)}${amtTile('sell', sell, EV.sell)}${amtTile('net', net, t('الصافي', 'Net'), net < 0 ? 'out' : '')}
+    ${amtTile('feed', feed, EXC.feed)}${amtTile('wage', wage, EXC.wage)}
+    ${tile('health', due.length, t('الصحة', 'Santé'), due.length ? rel(due[0].d) : t('لا مواعيد', 'Aucun rappel'), late ? 'bad' : due.length ? 'warn' : '')}</div>`;
   if (alerts.length) {
     h += `<h2>${t('تنبيهات', 'Alertes')}</h2>`;
-    alerts.slice(0, 8).forEach(a => {
-      h += `<div class="card al ${a.lvl}" data-act="${a.tab === 'settings' ? 'settings' : 'go'}" data-id="${a.tab}"><span class="e">${a.e}</span><div class="sp">${a.t}</div><span class="sub">${chev()}</span></div>`;
-    });
+    alerts.forEach(a => { h += `<div class="card al ${a.lvl}" data-act="settings"><div class="sp">${a.t}</div><span class="sub">${chev()}</span></div>`; });
   }
   return h;
+}
+
+/* ---- تفاصيل المربعات (نافذة) ---- */
+function compTable(cols) {
+  const lab = {f: t('إناث', 'Femelles'), m: t('ذكور', 'Mâles'), t: t('المجموع', 'Total')}, val = (o, c) => c === 't' ? o.f + o.m : o[c];
+  let rows = '';
+  [['init', 1], ['birth', 1], ['buy', 1], ['sell', -1], ['dead', -1], ['slaughter', -1], ['lost', -1]].forEach(([ty, sg]) => {
+    const l = S.events.filter(e => e.type === ty), a = {f: sumBy(l, 'f'), m: sumBy(l, 'm')};
+    if (!a.f && !a.m) return;
+    rows += `<tr><td>${EV[ty]}</td>${cols.map(c => { const v = val(a, c); return `<td><span class="amt">${v ? (sg > 0 ? '+' : '−') + v : '0'}</span></td>`; }).join('')}</tr>`;
+  });
+  if (!rows) return `<p class="sub">${t('لا توجد حركات بعد.', 'Aucun mouvement pour le moment.')}</p>`;
+  const st = stockOf(S.events);
+  return `<table class="tb"><thead><tr><th></th>${cols.map(c => `<th>${lab[c]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody>
+    <tfoot><tr><td>${t('الحالي', 'Actuel')}</td>${cols.map(c => `<td><span class="amt">${val(st, c)}</span></td>`).join('')}</tr></tfoot></table>`;
+}
+function tileSheet(id) {
+  const E = ty => S.events.filter(e => e.type === ty).sort(byDate), money = n => `<b class="amt">${fmtN(n)}</b> ${cur()}`;
+  const goBtn = (lab) => `<button class="btn block" style="margin-top:12px" data-act="tileGo" data-id="${id}">${lab}</button>`;
+  const rowsOf = l => l.slice(0, 30).map(r => `<div class="card item noact"><div class="sp"><b>${fmtD(r.d)}</b>${r.n ? `<div class="sub">${esc(r.n)}</div>` : ''}</div>${r.a != null ? `<b class="amt">${fmtN(r.a)}</b>` : `<b class="num">${r.v}</b>`}</div>`).join('')
+    + (l.length > 30 ? `<p class="sub">${t(`يُعرض أحدث 30 من ${l.length}`, `Les 30 plus récents sur ${l.length}`)}</p>` : '');
+  const none = txt => `<p class="sub">${txt}</p>`;
+  let title, body;
+  if (id === 'total' || id === 'f' || id === 'm') {
+    title = id === 'total' ? t('عدد الرؤوس', 'Nombre de têtes') : id === 'f' ? t('الإناث', 'Femelles') : t('الذكور', 'Mâles');
+    body = compTable(id === 'total' ? ['f', 'm', 't'] : [id]) + goBtn(t('سجل القطيع', 'Registre du troupeau'));
+  } else if (id === 'births') {
+    const l = E('birth'); title = t('المواليد', 'Naissances');
+    body = l.length ? `<div class="card"><b class="num">${heads(l)}</b> ${t('مولود', 'nés')} <span class="sub">(${t('إناث', 'femelles')} ${sumBy(l, 'f')} · ${t('ذكور', 'mâles')} ${sumBy(l, 'm')})</span></div>`
+      + rowsOf(l.map(e => ({d: e.date, v: (e.f || 0) + (e.m || 0), n: `${t('إناث', 'Femelles')} ${e.f || 0} · ${t('ذكور', 'Mâles')} ${e.m || 0}${e.note ? ' · ' + clip(e.note, 30) : ''}`})))
+      : none(t('لا توجد مواليد مسجّلة.', 'Aucune naissance enregistrée.'));
+    body += goBtn(t('سجل القطيع', 'Registre du troupeau'));
+  } else if (id === 'buy' || id === 'sell') {
+    const l = E(id); title = EV[id];
+    body = `<div class="card">${money(sumBy(l))} <span class="sub">· ${hd(heads(l))}</span></div>`
+      + (l.length ? rowsOf(l.map(e => ({d: e.date, a: e.amount, n: hd(heads([e])) + (e.note ? ' · ' + clip(e.note, 30) : '')}))) : none(t('لا توجد سجلات.', 'Aucun enregistrement.')));
+    body += goBtn(t('صفحة التكاليف', 'Page des coûts'));
+  } else if (id === 'feed' || id === 'wage') {
+    const l = S.expenses.filter(x => x.cat === id).sort(byDate); title = EXC[id];
+    body = `<div class="card">${money(sumBy(l))} <span class="sub">· ${t(`${l.length} دفعة`, `${l.length} paiement${l.length > 1 ? 's' : ''}`)}</span></div>`
+      + (l.length ? rowsOf(l.map(x => ({d: x.date, a: x.amount, n: x.note ? clip(x.note, 40) : ''}))) : none(t('لا توجد سجلات.', 'Aucun enregistrement.')));
+    body += goBtn(t('صفحة التكاليف', 'Page des coûts'));
+  } else if (id === 'net') {
+    const buy = sumBy(E('buy')), sell = sumBy(E('sell')), feed = sumBy(S.expenses.filter(x => x.cat === 'feed')), wage = sumBy(S.expenses.filter(x => x.cat === 'wage')), net = sell - buy - feed - wage;
+    const r = (l, v, sg) => `<tr><td>${l}</td><td><span class="amt">${sg}${fmtN(v)}</span></td></tr>`;
+    title = t('الصافي', 'Net');
+    body = `<table class="tb"><tbody>${r(EV.sell, sell, '+')}${r(EV.buy, buy, '−')}${r(EXC.feed, feed, '−')}${r(EXC.wage, wage, '−')}</tbody>
+      <tfoot><tr><td>${t('الصافي', 'Net')} (${cur()})</td><td><span class="amt ${net >= 0 ? 'in' : 'out'}">${net < 0 ? '−' : ''}${fmtN(Math.abs(net))}</span></td></tr></tfoot></table>
+      <p class="sub">${t('الصافي = بيع − شراء − علف − أجرة الراعي', 'Net = vente − achat − aliment − salaire du berger')}</p>` + goBtn(t('صفحة التكاليف', 'Page des coûts'));
+  } else {   // health
+    const due = healthDue(), recs = S.health.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+    title = t('الصحة', 'Santé');
+    body = `<h2 style="margin-top:4px">${t('مواعيد قادمة', 'Rappels à venir')}</h2>` + (due.length ? due.slice(0, 10).map(({r, d}) =>
+      `<div class="card al ${d < 0 ? 'bad' : d <= S.settings.remind ? 'warn' : ''}" style="cursor:default"><div class="sp"><b>${HTYPES[r.type]}</b>${r.product ? ' — ' + esc(r.product) : ''}
+        <div class="sub">${fmtD(r.nextDue)} · ${rel(d)} · ${esc(targetText(r))}</div></div></div>`).join('') : none(t('لا توجد مواعيد قادمة.', 'Aucun rappel à venir.')))
+      + `<h2>${t('آخر السجلات', 'Derniers enregistrements')}</h2>` + (recs.length ? recs.map(r =>
+      `<div class="card item noact"><div class="sp"><div><span class="b ${r.type === 'disease' ? 'bad' : ''}">${HTYPES[r.type]}</span> <b>${esc(r.product || '')}</b></div>
+        <div class="sub">${fmtD(r.date)} · ${esc(targetText(r))}</div></div></div>`).join('') : none(t('لا توجد سجلات.', 'Aucun enregistrement.')))
+      + goBtn(t('المتابعة الصحية', 'Suivi sanitaire'));
+  }
+  openSheet(title, body);
 }
 
 /* ---- القطيع: سجل المواليد والشراء والبيع والنفوق ---- */
@@ -400,12 +457,11 @@ function evCard(e) {
     ${e.amount ? `<b class="amt">${fmtN(e.amount)}</b>` : ''}<span class="sub">${chev()}</span></div>`;
 }
 function flock() {
-  const st = stockOf(S.events), list = S.events.filter(e => ui.fe === 'all' || e.type === ui.fe).sort(byDate);
+  const list = S.events.filter(e => ui.fe === 'all' || e.type === ui.fe).sort(byDate);
   let h = `<div class="actions wrap"><button class="btn pri" data-act="addBirth">${t('+ مولود', '+ Naissance')}</button><button class="btn" data-act="addBuy">${t('+ شراء', '+ Achat')}</button>
     <button class="btn" data-act="addSell">${t('+ بيع', '+ Vente')}</button><button class="btn" data-act="addLoss">${t('+ نفوق / ذبح', '+ Mortalité')}</button></div>`;
   if (!S.events.some(e => e.type === 'init')) h += `<button class="btn block" style="margin-bottom:10px" data-act="addInit">${t('+ العدد الحالي للقطيع', '+ Effectif actuel du troupeau')}</button>`;
-  h += `<div class="stats">${tileHTML(st.f + st.m, t('الإجمالي', 'Total'))}${tileHTML('♀ ' + st.f, t('إناث', 'Femelles'))}${tileHTML('♂ ' + st.m, t('ذكور', 'Mâles'))}</div>
-  <div class="chips">${[['all', t('الكل', 'Tous')], ...['birth', 'buy', 'sell', 'dead', 'slaughter', 'lost'].map(k => [k, EV[k]])].map(([k, l]) =>
+  h += `<div class="chips">${[['all', t('الكل', 'Tous')], ...['birth', 'buy', 'sell', 'dead', 'slaughter', 'lost'].map(k => [k, EV[k]])].map(([k, l]) =>
     `<button class="chip${ui.fe === k ? ' on' : ''}" data-act="flockFilter" data-id="${k}">${l}</button>`).join('')}</div>`;
   if (!list.length) return h + `<div class="card empty" style="padding:16px">${t('لا توجد سجلات بعد', 'Aucun enregistrement')}</div>`;
   return h + selRow(t(`${list.length} سجل`, `${list.length} enregistrement${list.length > 1 ? 's' : ''}`)) + list.map(evCard).join('');
@@ -946,6 +1002,14 @@ const act = {
   exportData() { const {name, blob} = backupFile(); download(blob, name); markBackup(); toast(t('تم تنزيل النسخة', 'Sauvegarde téléchargée')); },
   shareData() { const {name, blob} = backupFile(); shareOrDownload(blob, name, t('نسخة غنمي الاحتياطية', 'Sauvegarde Ghanami'), markBackup); },
   importPick() { $('#impFile').click(); },
+  tile(id) { tileSheet(id); },
+  tileGo(id) {
+    const to = {total: ['flock', 'fe', 'all'], f: ['flock', 'fe', 'all'], m: ['flock', 'fe', 'all'], births: ['flock', 'fe', 'birth'], buy: ['costs', 'cf', 'buy'], sell: ['costs', 'cf', 'sell'],
+      feed: ['costs', 'cf', 'feed'], wage: ['costs', 'cf', 'wage'], net: ['costs', 'cf', 'all'], health: ['health', 'htype', 'all']}[id];
+    if (!to) return;
+    ui[to[1]] = to[2]; if (to[0] === 'costs') ui.per = 'all';
+    act.go(to[0]);
+  },
   /* السحابة */
   cloudLogin() { cloudAuth('signInWithPassword'); },
   cloudSignup() { cloudAuth('signUp'); },
