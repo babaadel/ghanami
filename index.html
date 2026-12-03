@@ -138,6 +138,10 @@ body.selmode .item .btn{display:none}
 .tiles.c3 .tile b.long{font-size:17px}
 .tiles.c3 .tile span{font-size:13px}
 .tile b.out{color:var(--bad)}
+.zk{display:flex;align-items:center;gap:12px;cursor:pointer}
+.tile.wide{grid-column:1/-1;aspect-ratio:auto;flex-direction:row;gap:12px;padding:14px}
+.tiles.c3 .tile.wide b{font-size:26px}
+.tile.wide small{font-size:13px}
 .tile.warn{border-color:var(--warn)}.tile.bad{border-color:var(--bad)}
 .tb{width:100%;border-collapse:collapse;margin:6px 0 4px}
 .tb th{font-size:13px;color:var(--muted);font-weight:600}
@@ -215,7 +219,7 @@ function buildConsts() {
   HTYPES = {vaccine: t('تلقيح', 'Vaccin'), disease: t('مرض', 'Maladie'), treat: t('علاج', 'Traitement'), parasite: t('طفيليات', 'Parasites'), other: t('أخرى', 'Autre')};
   EV = {init: t('العدد الابتدائي', 'Effectif de départ'), birth: t('مولود', 'Naissance'), buy: t('شراء', 'Achat'), sell: t('بيع', 'Vente'),
     dead: t('نفوق', 'Mortalité'), slaughter: t('ذبح', 'Abattage'), lost: t('فقدان', 'Perte')};
-  EXC = {feed: t('علف', 'Aliment'), wage: t('أجرة الراعي', 'Salaire du berger')};
+  EXC = {feed: t('علف', 'Aliment'), wage: t('أجرة الراعي', 'Salaire du berger'), other: t('تكاليف أخرى', 'Autres coûts')};
 }
 buildConsts();
 const SIGN = {init: 1, birth: 1, buy: 1, sell: -1, dead: -1, slaughter: -1, lost: -1};
@@ -360,7 +364,7 @@ const healthDue = () => S.health.filter(r => r.nextDue && !r.remindDone).map(r =
 function home() {
   const st = stockOf(S.events), total = st.f + st.m, bAll = heads(S.events.filter(e => e.type === 'birth'));
   const buy = sumBy(S.events.filter(e => e.type === 'buy')), sell = sumBy(S.events.filter(e => e.type === 'sell'));
-  const feed = sumBy(S.expenses.filter(x => x.cat === 'feed')), wage = sumBy(S.expenses.filter(x => x.cat === 'wage')), net = sell - buy - feed - wage;
+  const feed = sumBy(S.expenses.filter(x => x.cat === 'feed')), wage = sumBy(S.expenses.filter(x => x.cat === 'wage')), other = sumBy(S.expenses.filter(x => x.cat === 'other')), net = sell - buy - feed - wage - other;
   const due = healthDue().filter(x => x.d <= S.settings.remind), late = due.some(x => x.d < 0);
   const alerts = [];
   if (cloudOn() && !cloudIn()) alerts.push({lvl: 'warn', t: t('اربط حسابك لتُحفظ بياناتك على الإنترنت', 'Connectez votre compte pour sauvegarder vos données en ligne'), d: 98});
@@ -377,8 +381,8 @@ function home() {
     ${tile('f', st.f, t('إناث', 'Femelles'))}${tile('m', st.m, t('ذكور', 'Mâles'))}</div>
   <h2>${t('التكاليف والصحة', 'Coûts et santé')}</h2>
   <div class="tiles c3">${amtTile('buy', buy, EV.buy)}${amtTile('sell', sell, EV.sell)}${amtTile('net', net, t('الصافي', 'Net'), net < 0 ? 'out' : '')}
-    ${amtTile('feed', feed, EXC.feed)}${amtTile('wage', wage, EXC.wage)}
-    ${tile('health', due.length, t('الصحة', 'Santé'), due.length ? rel(due[0].d) : t('لا مواعيد', 'Aucun rappel'), late ? 'bad' : due.length ? 'warn' : '')}</div>`;
+    ${amtTile('feed', feed, EXC.feed)}${amtTile('wage', wage, EXC.wage)}${amtTile('other', other, EXC.other)}
+    ${tile('health', due.length, t('الصحة', 'Santé'), due.length ? rel(due[0].d) : t('لا مواعيد', 'Aucun rappel'), 'wide' + (late ? ' bad' : due.length ? ' warn' : ''))}</div>`;
   if (alerts.length) {
     h += `<h2>${t('تنبيهات', 'Alertes')}</h2>`;
     alerts.forEach(a => { h += `<div class="card al ${a.lvl}" data-act="settings"><div class="sp">${a.t}</div><span class="sub">${chev()}</span></div>`; });
@@ -420,28 +424,28 @@ function tileSheet(id) {
     const l = E(id); title = EV[id];
     body = `<div class="card">${money(sumBy(l))} <span class="sub">· ${hd(heads(l))}</span></div>`
       + (l.length ? rowsOf(l.map(e => ({d: e.date, a: e.amount, n: hd(heads([e])) + (e.note ? ' · ' + clip(e.note, 30) : '')}))) : none(t('لا توجد سجلات.', 'Aucun enregistrement.')));
-    body += goBtn(t('صفحة التكاليف', 'Page des coûts'));
-  } else if (id === 'feed' || id === 'wage') {
+    body += goBtn(t('سجل القطيع', 'Registre du troupeau'));
+  } else if (id === 'feed' || id === 'wage' || id === 'other') {
     const l = S.expenses.filter(x => x.cat === id).sort(byDate); title = EXC[id];
     body = `<div class="card">${money(sumBy(l))} <span class="sub">· ${t(`${l.length} دفعة`, `${l.length} paiement${l.length > 1 ? 's' : ''}`)}</span></div>`
       + (l.length ? rowsOf(l.map(x => ({d: x.date, a: x.amount, n: x.note ? clip(x.note, 40) : ''}))) : none(t('لا توجد سجلات.', 'Aucun enregistrement.')));
     body += goBtn(t('صفحة التكاليف', 'Page des coûts'));
   } else if (id === 'net') {
-    const buy = sumBy(E('buy')), sell = sumBy(E('sell')), feed = sumBy(S.expenses.filter(x => x.cat === 'feed')), wage = sumBy(S.expenses.filter(x => x.cat === 'wage')), net = sell - buy - feed - wage;
+    const buy = sumBy(E('buy')), sell = sumBy(E('sell')), feed = sumBy(S.expenses.filter(x => x.cat === 'feed')), wage = sumBy(S.expenses.filter(x => x.cat === 'wage')), other = sumBy(S.expenses.filter(x => x.cat === 'other')), net = sell - buy - feed - wage - other;
     const r = (l, v, sg) => `<tr><td>${l}</td><td><span class="amt">${sg}${fmtN(v)}</span></td></tr>`;
     title = t('الصافي', 'Net');
-    body = `<table class="tb"><tbody>${r(EV.sell, sell, '+')}${r(EV.buy, buy, '−')}${r(EXC.feed, feed, '−')}${r(EXC.wage, wage, '−')}</tbody>
+    body = `<table class="tb"><tbody>${r(EV.sell, sell, '+')}${r(EV.buy, buy, '−')}${r(EXC.feed, feed, '−')}${r(EXC.wage, wage, '−')}${r(EXC.other, other, '−')}</tbody>
       <tfoot><tr><td>${t('الصافي', 'Net')} (${cur()})</td><td><span class="amt ${net >= 0 ? 'in' : 'out'}">${net < 0 ? '−' : ''}${fmtN(Math.abs(net))}</span></td></tr></tfoot></table>
-      <p class="sub">${t('الصافي = بيع − شراء − علف − أجرة الراعي', 'Net = vente − achat − aliment − salaire du berger')}</p>` + goBtn(t('صفحة التكاليف', 'Page des coûts'));
+      <p class="sub">${t('الصافي = بيع − شراء − علف − أجرة الراعي − تكاليف أخرى', 'Net = vente − achat − aliment − salaire du berger − autres coûts')}</p>`;
   } else {   // health
     const due = healthDue(), recs = S.health.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
     title = t('الصحة', 'Santé');
     body = `<h2 style="margin-top:4px">${t('مواعيد قادمة', 'Rappels à venir')}</h2>` + (due.length ? due.slice(0, 10).map(({r, d}) =>
-      `<div class="card al ${d < 0 ? 'bad' : d <= S.settings.remind ? 'warn' : ''}" style="cursor:default"><div class="sp"><b>${HTYPES[r.type]}</b>${r.product ? ' — ' + esc(r.product) : ''}
-        <div class="sub">${fmtD(r.nextDue)} · ${rel(d)} · ${esc(targetText(r))}</div></div></div>`).join('') : none(t('لا توجد مواعيد قادمة.', 'Aucun rappel à venir.')))
+      `<div class="card al ${d < 0 ? 'bad' : d <= S.settings.remind ? 'warn' : ''}" data-act="editHealth" data-id="${r.id}"><div class="sp"><b>${HTYPES[r.type]}</b>${r.product ? ' — ' + esc(r.product) : ''}
+        <div class="sub">${fmtD(r.nextDue)} · ${rel(d)} · ${esc(targetText(r))}</div></div><span class="sub">${t('تعديل', 'Modifier')} ${chev()}</span></div>`).join('') : none(t('لا توجد مواعيد قادمة.', 'Aucun rappel à venir.')))
       + `<h2>${t('آخر السجلات', 'Derniers enregistrements')}</h2>` + (recs.length ? recs.map(r =>
-      `<div class="card item noact"><div class="sp"><div><span class="b ${r.type === 'disease' ? 'bad' : ''}">${HTYPES[r.type]}</span> <b>${esc(r.product || '')}</b></div>
-        <div class="sub">${fmtD(r.date)} · ${esc(targetText(r))}</div></div></div>`).join('') : none(t('لا توجد سجلات.', 'Aucun enregistrement.')))
+      `<div class="card item" data-act="editHealth" data-id="${r.id}"><div class="sp"><div><span class="b ${r.type === 'disease' ? 'bad' : ''}">${HTYPES[r.type]}</span> <b>${esc(r.product || '')}</b></div>
+        <div class="sub">${fmtD(r.date)} · ${esc(targetText(r))}</div></div><span class="sub">${t('تعديل', 'Modifier')} ${chev()}</span></div>`).join('') : none(t('لا توجد سجلات.', 'Aucun enregistrement.')))
       + goBtn(t('المتابعة الصحية', 'Suivi sanitaire'));
   }
   openSheet(title, body);
@@ -456,48 +460,59 @@ function evCard(e) {
     <div class="sub">♀ ${e.f || 0} · ♂ ${e.m || 0}${e.note ? ' · ' + esc(clip(e.note, 40)) : ''}</div></div>
     ${e.amount ? `<b class="amt">${fmtN(e.amount)}</b>` : ''}<span class="sub">${chev()}</span></div>`;
 }
+const zakatOf = n => n < 40 ? 0 : n <= 120 ? 1 : n <= 200 ? 2 : n <= 399 ? 3 : Math.floor(n / 100);
+const zakatTxt = k => LANG === 'fr' ? `${k} ${k > 1 ? 'têtes' : 'tête'} de petit bétail` : ar(k, ['شاة واحدة', 'شاتان', 'شياه', 'شاة']);
+function zakatCard() {
+  const st = stockOf(S.events), n = st.f + st.m, k = zakatOf(n);
+  return `<div class="card zk" data-act="zakatInfo"><div class="sp"><b>${t('زكاة القطيع', 'Zakat du troupeau')}</b>
+    <div class="sub">${k ? t(`بلغ النصاب (40) · العدد ${n}`, `Nisab atteint (40) · effectif ${n}`) : t(`دون النصاب (40) · العدد ${n}`, `Sous le nisab (40) · effectif ${n}`)}</div></div>
+    <b>${k ? zakatTxt(k) : t('لا زكاة الآن', 'Pas de zakat')}</b><span class="sub">${chev()}</span></div>`;
+}
+function zakatSheet() {
+  const st = stockOf(S.events), n = st.f + st.m, k = zakatOf(n);
+  const rows = [[t('أقل من 40', 'Moins de 40'), t('لا زكاة', 'Aucune zakat')], ['40 – 120', zakatTxt(1)], ['121 – 200', zakatTxt(2)], ['201 – 399', zakatTxt(3)], [t('400 فأكثر', '400 et plus'), t('شاة عن كل 100', '1 tête par 100')]];
+  openSheet(t('زكاة القطيع', 'Zakat du troupeau'), `<div class="card"><div class="sub">${t('العدد الحالي', 'Effectif actuel')}: <b class="num">${n}</b></div>
+    <div style="margin-top:4px">${t('الزكاة المقدّرة', 'Zakat estimée')}: <b>${k ? zakatTxt(k) : t('لا زكاة (دون النصاب)', 'aucune (sous le nisab)')}</b></div></div>
+    <table class="tb"><thead><tr><th>${t('العدد', 'Effectif')}</th><th>${t('الواجب', 'Dû')}</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table>
+    <p class="sub">${t('تجب في الغنم (الضأن والمعز تُضمّ معاً) إذا بلغت 40 رأساً فأكثر.', 'Due sur les ovins et caprins (comptés ensemble) à partir de 40 têtes.')}</p>
+    <p class="sub">${t('بشرط مرور سنة هجرية كاملة على بلوغ النصاب، وأن تكون سائمة (ترعى أغلب العام).', 'À condition qu’une année lunaire complète se soit écoulée depuis l’atteinte du nisab et que le troupeau paisse librement la majeure partie de l’année.')}</p>
+    <p class="sub">${t('الحساب على عدد القطيع الحالي في التطبيق، والمعتبر هو العدد عند تمام الحول. للتفاصيل راجع أهل العلم.', 'Le calcul utilise l’effectif actuel de l’application ; c’est l’effectif au terme de l’année qui compte. Pour les détails, consultez un savant.')}</p>`);
+}
 function flock() {
   const list = S.events.filter(e => ui.fe === 'all' || e.type === ui.fe).sort(byDate);
   let h = `<div class="actions wrap"><button class="btn pri" data-act="addBirth">${t('+ مولود', '+ Naissance')}</button><button class="btn" data-act="addBuy">${t('+ شراء', '+ Achat')}</button>
     <button class="btn" data-act="addSell">${t('+ بيع', '+ Vente')}</button><button class="btn" data-act="addLoss">${t('+ نفوق / ذبح', '+ Mortalité')}</button></div>`;
   if (!S.events.some(e => e.type === 'init')) h += `<button class="btn block" style="margin-bottom:10px" data-act="addInit">${t('+ العدد الحالي للقطيع', '+ Effectif actuel du troupeau')}</button>`;
-  h += `<div class="chips">${[['all', t('الكل', 'Tous')], ...['birth', 'buy', 'sell', 'dead', 'slaughter', 'lost'].map(k => [k, EV[k]])].map(([k, l]) =>
+  h += zakatCard() + `<div class="chips">${[['all', t('الكل', 'Tous')], ...['birth', 'buy', 'sell', 'dead', 'slaughter', 'lost'].map(k => [k, EV[k]])].map(([k, l]) =>
     `<button class="chip${ui.fe === k ? ' on' : ''}" data-act="flockFilter" data-id="${k}">${l}</button>`).join('')}</div>`;
   if (!list.length) return h + `<div class="card empty" style="padding:16px">${t('لا توجد سجلات بعد', 'Aucun enregistrement')}</div>`;
   return h + selRow(t(`${list.length} سجل`, `${list.length} enregistrement${list.length > 1 ? 's' : ''}`)) + list.map(evCard).join('');
 }
 
-/* ---- التكاليف: شراء وبيع وعلف وأجرة الراعي ---- */
+/* ---- التكاليف: علف وأجرة الراعي وتكاليف أخرى (الشراء والبيع في خانة القطيع) ---- */
 const inPer = d => ui.per === 'all' || d.startsWith(ui.per === 'month' ? today().slice(0, 7) : today().slice(0, 4));
 function costs() {
-  const evs = S.events.filter(e => (e.type === 'buy' || e.type === 'sell') && inPer(e.date)), exs = S.expenses.filter(x => inPer(x.date));
-  const buy = evs.filter(e => e.type === 'buy'), sell = evs.filter(e => e.type === 'sell'), feed = exs.filter(x => x.cat === 'feed'), wage = exs.filter(x => x.cat === 'wage');
-  const net = sumBy(sell) - sumBy(buy) - sumBy(feed) - sumBy(wage);
-  const items = [];
-  evs.filter(e => ui.cf === 'all' || e.type === ui.cf).forEach(e => items.push({date: e.date, c: e.created || 0, html: evCard(e)}));
-  exs.filter(x => ui.cf === 'all' || x.cat === ui.cf).forEach(x => {
+  const exs = S.expenses.filter(x => inPer(x.date));
+  const feed = exs.filter(x => x.cat === 'feed'), wage = exs.filter(x => x.cat === 'wage'), other = exs.filter(x => x.cat === 'other');
+  const items = exs.filter(x => ui.cf === 'all' || x.cat === ui.cf).sort((a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0)).map(x => {
     const k = 'x:' + x.id;
-    items.push({date: x.date, c: x.created || 0, html: `<div class="card item${pkCls(k)}" data-act="editExp" data-id="${x.id}"${skAttr(k)}>${ckHTML(k)}<div class="sp">
+    return `<div class="card item${pkCls(k)}" data-act="editExp" data-id="${x.id}"${skAttr(k)}>${ckHTML(k)}<div class="sp">
       <div><span class="b gray">${EXC[x.cat]}</span> <span class="sub">${fmtD(x.date)}</span></div>${x.note ? `<div class="sub">${esc(clip(x.note, 50))}</div>` : ''}</div>
-      <b class="amt">${fmtN(x.amount)}</b><span class="sub">${chev()}</span></div>`});
+      <b class="amt">${fmtN(x.amount)}</b><span class="sub">${chev()}</span></div>`;
   });
-  items.sort((a, b) => b.date.localeCompare(a.date) || b.c - a.c);
   const n = l => t(`${l.length} دفعة`, `${l.length} paiement${l.length > 1 ? 's' : ''}`);
-  let h = `<div class="actions wrap"><button class="btn pri" data-act="addBuy">${t('+ شراء', '+ Achat')}</button><button class="btn" data-act="addSell">${t('+ بيع', '+ Vente')}</button>
-    <button class="btn" data-act="addFeed">${t('+ علف', '+ Aliment')}</button><button class="btn" data-act="addWage">${t('+ أجرة الراعي', '+ Salaire du berger')}</button></div>
+  let h = `<div class="actions wrap"><button class="btn pri" data-act="addFeed">${t('+ علف', '+ Aliment')}</button><button class="btn" data-act="addWage">${t('+ أجرة الراعي', '+ Salaire du berger')}</button>
+    <button class="btn" data-act="addOther">${t('+ تكاليف أخرى', '+ Autres coûts')}</button></div>
   <select id="perSel" style="margin-bottom:10px">${opts([['all', t('كل الفترات', 'Toute la période')], ['month', t('هذا الشهر', 'Ce mois')], ['year', t('هذه السنة', 'Cette année')]], ui.per)}</select>
   <div class="stats" style="grid-template-columns:repeat(2,1fr)">
-    ${tileHTML(fmtN(sumBy(buy)), EV.buy, hd(heads(buy)), 'amt')}${tileHTML(fmtN(sumBy(sell)), EV.sell, hd(heads(sell)), 'amt')}
     ${tileHTML(fmtN(sumBy(feed)), EXC.feed, n(feed), 'amt')}${tileHTML(fmtN(sumBy(wage)), EXC.wage, n(wage), 'amt')}
-    <div class="stat" style="grid-column:1/-1"><b class="amt ${net >= 0 ? 'in' : 'out'}" style="font-size:24px">${net < 0 ? '−' : ''}${fmtN(Math.abs(net))}</b><span>${t('الصافي: بيع − شراء − علف − أجرة (أوقية)', 'Net : vente − achat − aliment − salaire (UM)')}</span></div>
+    ${tileHTML(fmtN(sumBy(other)), EXC.other, n(other), 'amt')}${tileHTML(fmtN(sumBy(exs)), t('إجمالي التكاليف', 'Total des coûts'), cur(), 'amt')}
   </div>
-  <div class="chips">${[['all', t('الكل', 'Tous')], ['buy', EV.buy], ['sell', EV.sell], ['feed', EXC.feed], ['wage', EXC.wage]].map(([k, l]) =>
+  <div class="chips">${[['all', t('الكل', 'Tous')], ['feed', EXC.feed], ['wage', EXC.wage], ['other', EXC.other]].map(([k, l]) =>
     `<button class="chip${ui.cf === k ? ' on' : ''}" data-act="costFilter" data-id="${k}">${l}</button>`).join('')}</div>`;
   if (!items.length) return h + `<div class="card empty" style="padding:16px">${t('لا توجد تكاليف مسجّلة', 'Aucun coût enregistré')}</div>`;
-  return h + selRow(t(`${items.length} سجل`, `${items.length} enregistrement${items.length > 1 ? 's' : ''}`)) + items.map(i => i.html).join('');
+  return h + selRow(t(`${items.length} سجل`, `${items.length} enregistrement${items.length > 1 ? 's' : ''}`)) + items.join('');
 }
-
-/* ---- الصحة ---- */
 const targetText = h => h.count > 0 ? hd(h.count) : t('كل القطيع', 'Tout le troupeau');
 function health() {
   const open = S.health.filter(h => h.nextDue && !h.remindDone).sort((a, b) => a.nextDue.localeCompare(b.nextDue));
@@ -506,10 +521,11 @@ function health() {
     h += `<h2>${t('تذكيرات قادمة', 'Rappels à venir')}</h2>`;
     open.forEach(r => {
       const d = diffDays(r.nextDue, today());
-      h += `<div class="card al ${d < 0 ? 'bad' : d <= S.settings.remind ? 'warn' : ''}" style="cursor:default">
+      h += `<div class="card al ${d < 0 ? 'bad' : d <= S.settings.remind ? 'warn' : ''}" data-act="editHealth" data-id="${r.id}">
         <div class="sp"><b>${HTYPES[r.type]}</b>${r.product ? ' — ' + esc(r.product) : ''}
           <div class="sub">${fmtD(r.nextDue)} · ${rel(d)} · ${esc(targetText(r))}</div></div>
         <div class="col"><button class="btn pri sm" data-act="remDone" data-id="${r.id}">${t('تم الآن', 'Fait')}</button>
+          <button class="btn sm" data-act="editHealth" data-id="${r.id}">${t('تعديل', 'Modifier')}</button>
           <button class="btn sm" data-act="remSkip" data-id="${r.id}">${t('تخطّي', 'Ignorer')}</button></div></div>`;
     });
   }
@@ -522,7 +538,7 @@ function health() {
     const k = 'h:' + r.id;
     h += `<div class="card item${pkCls(k)}" data-act="editHealth" data-id="${r.id}"${skAttr(k)}>${ckHTML(k)}<div class="sp">
       <div><span class="b ${r.type === 'disease' ? 'bad' : ''}">${HTYPES[r.type]}</span> <b>${esc(r.product || '')}</b></div>
-      <div class="sub">${fmtD(r.date)} · ${esc(targetText(r))}${r.notes ? ' · ' + esc(clip(r.notes, 40)) : ''}</div></div><span class="sub">${chev()}</span></div>`;
+      <div class="sub">${fmtD(r.date)} · ${esc(targetText(r))}${r.notes ? ' · ' + esc(clip(r.notes, 40)) : ''}</div></div><span class="sub">${t('تعديل', 'Modifier')} ${chev()}</span></div>`;
   });
   return h;
 }
@@ -530,7 +546,7 @@ function health() {
 /* ---- ملخص (لتقرير Excel) ---- */
 function summaryRows() {
   const st = stockOf(S.events), E = k => S.events.filter(e => e.type === k), yr = today().slice(0, 4), u = cur();
-  const buy = sumBy(E('buy')), sell = sumBy(E('sell')), feed = sumBy(S.expenses.filter(x => x.cat === 'feed')), wage = sumBy(S.expenses.filter(x => x.cat === 'wage'));
+  const buy = sumBy(E('buy')), sell = sumBy(E('sell')), feed = sumBy(S.expenses.filter(x => x.cat === 'feed')), wage = sumBy(S.expenses.filter(x => x.cat === 'wage')), other = sumBy(S.expenses.filter(x => x.cat === 'other'));
   return [
     [t('تاريخ التقرير', 'Date du rapport'), {d: today()}],
     [t('عدد الرؤوس', 'Nombre de têtes'), st.f + st.m],
@@ -542,7 +558,8 @@ function summaryRows() {
     [t('عدد رؤوس المبيعات', 'Têtes vendues'), heads(E('sell'))], [t(`قيمة المبيعات (${u})`, `Valeur des ventes (${u})`), sell],
     [t(`مصاريف العلف (${u})`, `Dépenses d’aliment (${u})`), feed],
     [t(`أجرة الراعي (${u})`, `Salaire du berger (${u})`), wage],
-    [t(`الصافي: بيع − شراء − علف − أجرة (${u})`, `Net : vente − achat − aliment − salaire (${u})`), sell - buy - feed - wage],
+    [t(`تكاليف أخرى (${u})`, `Autres coûts (${u})`), other],
+    [t(`الصافي: بيع − شراء − علف − أجرة − أخرى (${u})`, `Net : vente − achat − aliment − salaire − autres (${u})`), sell - buy - feed - wage - other],
     [t('النافقة', 'Mortes'), heads(E('dead'))], [t('المذبوحة', 'Abattues'), heads(E('slaughter'))], [t('المفقودة', 'Perdues'), heads(E('lost'))]
   ];
 }
@@ -600,11 +617,13 @@ function expForm(cat, id) {
   if (id && !x) return;
   cat = x ? x.cat : cat;
   const v = x || {date: today()};
-  openSheet(cat === 'feed' ? t('مصروف علف', 'Dépense d’aliment') : t('أجرة الراعي', 'Salaire du berger'), `<form data-form="exp" data-cat="${cat}" data-id="${id || ''}">
+  const L = {feed: [t('مصروف علف', 'Dépense d’aliment'), t('ملاحظة (نوع العلف، الكمية...)', 'Note (type d’aliment, quantité...)'), t('مثال: 5 أكياس', 'Ex. : 5 sacs')],
+    wage: [t('أجرة الراعي', 'Salaire du berger'), t('ملاحظة (الشهر...)', 'Note (mois...)'), t('مثال: شهر ديسمبر', 'Ex. : mois de décembre')],
+    other: [t('تكاليف أخرى', 'Autres coûts'), t('ما هذه التكلفة؟ *', 'Quelle est cette dépense ? *'), t('مثال: ماء، نقل، علاج', 'Ex. : eau, transport, soins')]}[cat] || ['', '', ''];
+  openSheet(L[0], `<form data-form="exp" data-cat="${cat}" data-id="${id || ''}">
     <div class="f"><label>${DATE()}</label><input type="date" name="date" value="${v.date}" max="${today()}" required></div>
     <div class="f"><label>${t('المبلغ (أوقية) *', 'Montant (UM) *')}</label><input type="number" name="amount" min="0" step="any" inputmode="decimal" required value="${v.amount != null ? v.amount : ''}"></div>
-    <div class="f"><label>${cat === 'feed' ? t('ملاحظة (نوع العلف، الكمية...)', 'Note (type d’aliment, quantité...)') : t('ملاحظة (الشهر...)', 'Note (mois...)')}</label>
-      <input name="note" value="${esc(v.note || '')}" placeholder="${esc(cat === 'feed' ? t('مثال: 5 أكياس', 'Ex. : 5 sacs') : t('مثال: شهر ديسمبر', 'Ex. : mois de décembre'))}"></div>
+    <div class="f"><label>${L[1]}</label><input name="note" value="${esc(v.note || '')}" placeholder="${esc(L[2])}"${cat === 'other' ? ' required' : ''}></div>
     <button class="btn pri block">${SAVE()}</button>
     ${x ? `<button type="button" class="btn danger block" style="margin-top:8px" data-act="delExp" data-id="${id}">${DELL()}</button>` : ''}</form>`);
 }
@@ -612,6 +631,7 @@ forms.exp = (fd, f) => {
   const amount = Number(fd.get('amount'));
   if (!(amount > 0)) { toast(t('اكتب مبلغاً صحيحاً', 'Saisissez un montant valide')); return; }
   const data = {date: fd.get('date') || today(), amount, note: fd.get('note').trim()};
+  if (f.dataset.cat === 'other' && !data.note) { toast(t('اكتب ما هذه التكلفة', 'Indiquez la nature de la dépense')); return; }
   if (f.dataset.id) Object.assign(S.expenses.find(e => e.id === f.dataset.id), data);
   else S.expenses.push(Object.assign({id: uid(), cat: f.dataset.cat, created: Date.now()}, data));
   save(); closeSheet(); toast(t('تم الحفظ', 'Enregistré')); render();
@@ -754,17 +774,14 @@ function buildXlsx(sheets) {
 function reportSheets() {
   const D = s => s ? {d: s} : '';
   const logRows = S.events.slice().sort(byDate).map(e => [D(e.date), EV[e.type], e.f || 0, e.m || 0, (e.f || 0) + (e.m || 0), e.amount || '', e.note || '']);
-  const costRows = [
-    ...S.events.filter(e => e.type === 'buy' || e.type === 'sell').map(e => ({d: e.date, r: [D(e.date), EV[e.type], e.amount || 0, (e.f || 0) + (e.m || 0), e.note || '']})),
-    ...S.expenses.map(x => ({d: x.date, r: [D(x.date), EXC[x.cat], Number(x.amount) || 0, '', x.note || '']}))
-  ].sort((a, b) => b.d.localeCompare(a.d)).map(x => x.r);
+  const costRows = S.expenses.slice().sort((a, b) => b.date.localeCompare(a.date)).map(x => [D(x.date), EXC[x.cat] || '', Number(x.amount) || 0, x.note || '']);
   const hRows = S.health.slice().sort((a, b) => b.date.localeCompare(a.date)).map(h => [D(h.date), HTYPES[h.type], h.product || '', h.count > 0 ? h.count : t('كل القطيع', 'Tout le troupeau'), D(h.nextDue), h.notes || '']);
   return [
     {name: t('ملخص', 'Résumé'), header: [t('البند', 'Élément'), t('القيمة', 'Valeur')], rows: summaryRows(), widths: [40, 18], boldFirst: true},
     {name: t('سجل القطيع', 'Registre du troupeau'), header: t(['التاريخ', 'النوع', 'إناث', 'ذكور', 'المجموع', 'المبلغ (أوقية)', 'ملاحظة'], ['Date', 'Type', 'Femelles', 'Mâles', 'Total', 'Montant (UM)', 'Note']),
       rows: logRows, widths: [14, 16, 9, 9, 10, 15, 28], filter: true},
-    {name: t('التكاليف', 'Coûts'), header: t(['التاريخ', 'النوع', 'المبلغ (أوقية)', 'عدد الرؤوس', 'ملاحظة'], ['Date', 'Type', 'Montant (UM)', 'Nb de têtes', 'Note']),
-      rows: costRows, widths: [14, 16, 16, 12, 28], filter: true},
+    {name: t('التكاليف', 'Coûts'), header: t(['التاريخ', 'النوع', 'المبلغ (أوقية)', 'ملاحظة'], ['Date', 'Type', 'Montant (UM)', 'Note']),
+      rows: costRows, widths: [14, 16, 16, 30], filter: true},
     {name: t('الصحة', 'Santé'), header: t(['التاريخ', 'النوع', 'الاسم', 'الرؤوس', 'التذكير القادم', 'ملاحظات'], ['Date', 'Type', 'Nom', 'Têtes', 'Prochain rappel', 'Notes']),
       rows: hRows, widths: [14, 12, 22, 16, 15, 28], filter: true}
   ];
@@ -985,6 +1002,8 @@ const act = {
   /* التكاليف */
   addFeed() { expForm('feed'); },
   addWage() { expForm('wage'); },
+  addOther() { expForm('other'); },
+  zakatInfo() { zakatSheet(); },
   editExp(id) { expForm(null, id); },
   delExp(id) { ask(t('حذف هذا المصروف؟', 'Supprimer cette dépense ?'), DELL(), () => { S.expenses = S.expenses.filter(x => x.id !== id); save(); render(); }); },
   costFilter(id) { ui.cf = id; render(); },
@@ -1004,8 +1023,8 @@ const act = {
   importPick() { $('#impFile').click(); },
   tile(id) { tileSheet(id); },
   tileGo(id) {
-    const to = {total: ['flock', 'fe', 'all'], f: ['flock', 'fe', 'all'], m: ['flock', 'fe', 'all'], births: ['flock', 'fe', 'birth'], buy: ['costs', 'cf', 'buy'], sell: ['costs', 'cf', 'sell'],
-      feed: ['costs', 'cf', 'feed'], wage: ['costs', 'cf', 'wage'], net: ['costs', 'cf', 'all'], health: ['health', 'htype', 'all']}[id];
+    const to = {total: ['flock', 'fe', 'all'], f: ['flock', 'fe', 'all'], m: ['flock', 'fe', 'all'], births: ['flock', 'fe', 'birth'], buy: ['flock', 'fe', 'buy'], sell: ['flock', 'fe', 'sell'],
+      feed: ['costs', 'cf', 'feed'], wage: ['costs', 'cf', 'wage'], other: ['costs', 'cf', 'other'], net: ['costs', 'cf', 'all'], health: ['health', 'htype', 'all']}[id];
     if (!to) return;
     ui[to[1]] = to[2]; if (to[0] === 'costs') ui.per = 'all';
     act.go(to[0]);
